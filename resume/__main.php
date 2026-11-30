@@ -11,7 +11,7 @@
 	<p>
 		Actively leverages AI-assisted development tools (ChatGPT, GitHub Copilot, Windsurf) to
 		accelerate development workflows, reduce time-to-delivery, and rapidly adopt new
-		technologies. Recent projects demonstrate over 3x productivity gains through strategic AI tool
+		technologies. Recent projects demonstrate productivity gains through strategic AI tool
 		integration, including automated Python scripting for complex data processing tasks.
 	</p>
 	<p>
