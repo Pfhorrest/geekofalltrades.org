@@ -61,8 +61,8 @@
     /* Images */
     img {
       display: inline-block;
-      max-width: var(--gImg);
-      max-height: var(--gImg);
+      max-width: max(var(--gImg), 100%);
+      max-height: max(var(--gImg), 100%);
       margin: auto;
       background: white;
       outline: 0.125em solid white;
