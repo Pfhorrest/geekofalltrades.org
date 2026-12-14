@@ -2157,10 +2157,21 @@ main section .gallery .item {
   list-style: none;
   /* Images */
 }
+main section .gallery .item picture {
+  width: 100%;
+  aspect-ratio: 1/1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+main section .gallery .item picture img {
+  max-width: 100%;
+  max-height: 100%;
+}
 main section .gallery .item img {
   display: inline-block;
-  max-width: max(var(--gImg), 100%);
-  max-height: max(var(--gImg), 100%);
+  max-width: var(--gImg);
+  max-height: var(--gImg);
   margin: auto;
   background: white;
   outline: 0.125em solid white;

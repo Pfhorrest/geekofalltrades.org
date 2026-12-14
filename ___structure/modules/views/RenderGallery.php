@@ -39,7 +39,9 @@
                                     : '')
                         ).
                     '</p>
-                    <img src="'.(is_image_file($rootpath.$thumbpath) ? $thumbpath : $filepath).'" alt="">
+                    <picture>
+                        <img src="'.(is_image_file($rootpath.$thumbpath) ? $thumbpath : $filepath).'" alt="">
+                    </picture>
                     <p class="description">'.
                         (!empty($image['description'])
                             ? json_decode('"' . $image['description'] . '"')
