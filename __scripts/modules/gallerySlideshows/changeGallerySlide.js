@@ -59,7 +59,7 @@ export function encodeCoverQueryValue(value) {
 export function findItemElements(item) {
     const hasMoreLink = item.querySelector(":scope > .more > a") !== null;
     return {
-        img: item.querySelector(":scope > img"),
+        img: item.querySelector(":scope img"),
         title: hasMoreLink
             ? item.querySelector(":scope > .title")
             : null,

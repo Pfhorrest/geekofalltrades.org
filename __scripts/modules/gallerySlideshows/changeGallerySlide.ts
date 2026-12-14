@@ -66,7 +66,7 @@ export interface ItemElements {
 export function findItemElements(item: HTMLElement): ItemElements {
   const hasMoreLink = item.querySelector(":scope > .more > a") !== null;
   return {
-    img: item.querySelector<HTMLImageElement>(":scope > img"),
+    img: item.querySelector<HTMLImageElement>(":scope img"),
     title: hasMoreLink
       ? item.querySelector<HTMLElement>(":scope > .title")
       : null,

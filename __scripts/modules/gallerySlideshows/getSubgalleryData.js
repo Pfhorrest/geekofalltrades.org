@@ -126,7 +126,7 @@ export function parseSubgalleryEntries(html, baseUrl) {
     return Array.from(items).map((subItem) => {
         var _a, _b, _c, _d;
         var _e, _f, _g, _h, _j, _k, _l;
-        const img = subItem.querySelector(":scope > img");
+        const img = subItem.querySelector(":scope img");
         // A document created by DOMParser keeps *this* page's URL as its base,
         // not the URL it was fetched from, so reading `img.src` directly here
         // would resolve against the wrong page. Resolving the raw attribute
