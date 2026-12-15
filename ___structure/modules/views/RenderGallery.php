@@ -83,7 +83,7 @@
                     </a>';
 
                     foreach ($image as $field => $value) {
-                        $html .= "\n<!-- " . htmlspecialchars(
+                        $html .= '<span style="display:none" class="ai-metadata">' . htmlspecialchars(
                             (string)$field . ': ' . (
                                 is_array($value) || is_object($value)
                                     ? json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
@@ -91,7 +91,7 @@
                             ),
                             ENT_QUOTES | ENT_SUBSTITUTE,
                             'UTF-8'
-                        ) . " -->\n";
+                        ) . '</span>';
                     }
             $html .= '
                 </div>
