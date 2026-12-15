@@ -2158,7 +2158,9 @@ main section .gallery .item {
   /* Images */
 }
 main section .gallery .item picture {
-  width: 100%;
+  --pm: 3pt;
+  width: calc(100% + 2 * (var(--spacing) - var(--pm)));
+  margin: 0 calc(-1 * var(--spacing) + var(--pm));
   aspect-ratio: 1/1;
   display: flex;
   justify-content: center;
