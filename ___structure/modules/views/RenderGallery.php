@@ -80,7 +80,20 @@
                             : ('?display='.json_decode('"' . $image['filename'] . '"').'&title='.urlencode((string)(json_decode('"' . $image['title'] . '"') ?? "Maybe: ".json_decode('"' . $image['maybe'] . '"'))).'"')
                     ).'>
                         View '.(!empty($image['title']) ? json_decode('"' . $image['title'] . '"') : 'Untitled').'
-                    </a>
+                    </a>';
+
+                    foreach ($image as $field => $value) {
+                        $html .= "\n<!-- " . htmlspecialchars(
+                            (string)$field . ': ' . (
+                                is_array($value) || is_object($value)
+                                    ? json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+                                    : (is_bool($value) ? ($value ? 'true' : 'false') : ($value ?? 'null'))
+                            ),
+                            ENT_QUOTES | ENT_SUBSTITUTE,
+                            'UTF-8'
+                        ) . " -->\n";
+                    }
+            $html .= '
                 </div>
             ';
         }
