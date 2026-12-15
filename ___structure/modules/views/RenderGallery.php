@@ -83,8 +83,8 @@
                     </a>';
 
                     foreach ($image as $field => $value) {
-                        $html .= '<span style="display:none" class="ai-metadata">' . htmlspecialchars(
-                            (string)$field . ': ' . (
+                        $html .= '<span class="metadata" data-field="' . htmlspecialchars((string)$field) . '">' . htmlspecialchars(
+                            (
                                 is_array($value) || is_object($value)
                                     ? json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
                                     : (is_bool($value) ? ($value ? 'true' : 'false') : ($value ?? 'null'))
