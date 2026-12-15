@@ -29,7 +29,7 @@
             $altpath = image_path_resolution($image['altlink'] ?? '');
             $thumbpath = image_path_resolution(preg_replace('/(?=\.[^.]+$)/', '-thumb', $image['filename'] ?? ''));
             $html .= '
-                <div class="item" id="item'.$key.'">
+                <div class="item" id="item-'.$key.'">
                     <p class="title">'.
                         (!empty($image['title'])
                             ? json_decode('"' . $image['title'] . '"')
@@ -82,9 +82,13 @@
                         View '.(!empty($image['title']) ? json_decode('"' . $image['title'] . '"') : 'Untitled').'
                     </a>';
 
+                    $html .= '<div class="metadata" style="display:none !important" id="item-'.$key.'-metadata">';
                     foreach ($image as $field => $value) {
-                        $html .= '<span class="metadata" data-field="' . htmlspecialchars((string)$field) . '">' . htmlspecialchars(
-                            (
+                        $html .= '<span
+                            class="field"
+                            id="item-'.$key.'-' . htmlspecialchars((string)$field) . '"
+                        >' . htmlspecialchars(
+                            (string)$field . ': ' . (
                                 is_array($value) || is_object($value)
                                     ? json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
                                     : (is_bool($value) ? ($value ? 'true' : 'false') : ($value ?? 'null'))
@@ -93,7 +97,7 @@
                             'UTF-8'
                         ) . '</span>';
                     }
-            $html .= '
+                    $html .= '</div>
                 </div>
             ';
         }
