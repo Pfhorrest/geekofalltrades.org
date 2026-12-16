@@ -60,7 +60,7 @@
 
     /* Images */
     picture {
-      --pm: 3pt; // Picture margin
+      --pm: 1pt; // Picture margin
       width: calc(100% + 2 * (var(--spacing) - var(--pm)));
       margin: 0 calc(-1 * var(--spacing) + var(--pm));
       aspect-ratio: 1/1;

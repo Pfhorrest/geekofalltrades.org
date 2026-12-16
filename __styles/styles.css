@@ -2158,7 +2158,7 @@ main section .gallery .item {
   /* Images */
 }
 main section .gallery .item picture {
-  --pm: 3pt;
+  --pm: 1pt;
   width: calc(100% + 2 * (var(--spacing) - var(--pm)));
   margin: 0 calc(-1 * var(--spacing) + var(--pm));
   aspect-ratio: 1/1;
