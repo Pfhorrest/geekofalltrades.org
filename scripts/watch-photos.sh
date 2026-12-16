@@ -12,6 +12,8 @@ set -u
 QUIET_PERIOD=10  # seconds of no further changes before processing
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
+PHOTO_ROOT="$REPO_ROOT/_site/photos"
+
 cd "$REPO_ROOT"
 . process_photos/.venv/bin/activate
 
@@ -31,14 +33,28 @@ watching_message() {
 
 watching_message
 
-# Background job's only responsibility: record WHEN the most recent
-# change happened. It doesn't decide anything or run process_photos
-# itself. process_photos/ is excluded — the tool's own code, tests,
-# venv, and caches, not photo content. -thumb/__head/__main are its
-# own generated output, so it doesn't see (and re-trigger on) its own
-# writes.
-fswatch --exclude 'process_photos/' . | while IFS= read -r _; do
-    date +%s > "$last_event_file"
+# Watch only original image files in the published photo directory.
+# Ignore generated thumbnails and all other files.
+fswatch "$PHOTO_ROOT" | while IFS= read -r changed_path; do
+    filename="${changed_path##*/}"
+
+    # Ignore generated thumbnails.
+    case "$filename" in
+        *-thumb.*) continue ;;
+    esac
+
+    # Only react to supported original image formats.
+    case "$filename" in
+        *.[jJ][pP][gG] | \
+        *.[jJ][pP][eE][gG] | \
+        *.[pP][nN][gG] | \
+        *.[gG][iI][fF] | \
+        *.[bB][mM][pP] | \
+        *.[wW][eE][bB][pP] | \
+        *.[tT][iI][fF][fF])
+            date +%s > "$last_event_file"
+            ;;
+    esac
 done &
 
 # Foreground: poll once a second for "has it been quiet long enough".
