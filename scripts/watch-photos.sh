@@ -12,7 +12,7 @@ set -u
 QUIET_PERIOD=10  # seconds of no further changes before processing
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cd "$REPO_ROOT/photos"
+cd "$REPO_ROOT"
 . process_photos/.venv/bin/activate
 
 last_event_file="$(mktemp)"

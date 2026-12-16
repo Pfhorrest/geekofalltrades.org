@@ -533,7 +533,7 @@ npm run document:ts
 npm run document
 ```
 
-The generated documentation will be created in the `_docs/` directory and can be viewed by opening the `index.html` file in each subdirectory.
+The generated documentation will be created in the `docs/` directory and can be viewed by opening the `index.html` file in each subdirectory.
 
 `npm run watch:docs` (included in `npm run dev`) runs these automatically whenever you commit, scoped to whichever of PHP/SCSS/TypeScript that commit actually touched.
 

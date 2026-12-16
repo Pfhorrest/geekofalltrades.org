@@ -40,16 +40,15 @@ watching_message
 
 # A path counts as "in scope" if ___structure, __scripts, or __styles
 # appears as a whole path component — bash's own =~ (extended regex),
-# not fswatch's, since it's a primitive I can be fully confident in.
+# not fswatch's, since it's a primitive we can be fully confident in.
 is_code_path() {
     [[ "$1" =~ (^|/)(___structure|__scripts|__styles)(/|$) ]]
 }
 
 # Background job just records what changed and when — filtering by
 # path/extension happens here in bash rather than via fswatch's own
-# include/exclude regex, which I'd rather not guess at a second time
-# this project.
-fswatch --exclude 'photos/' --exclude 'node_modules/' --exclude '\.git/' . | while IFS= read -r changed_path; do
+# include/exclude regex.
+fswatch --exclude '_site/photos/' --exclude 'node_modules/' --exclude '\.git/' . | while IFS= read -r changed_path; do
     is_code_path "$changed_path" || continue
     date +%s > "$last_event_file"
     case "$changed_path" in
@@ -98,7 +97,7 @@ while true; do
 
     if $ok; then
         echo "Checking local home page..."
-        bash scripts/health-check.sh http://geekofalltrades.local:8000/ "$REPO_ROOT/__main.php" || echo "Local health check failed." >&2
+        bash scripts/health-check.sh http://geekofalltrades.local:8000/ "$REPO_ROOT/_site/___main.php" || echo "Local health check failed." >&2
     else
         echo "Skipping compile/health-check — a test failed above." >&2
     fi

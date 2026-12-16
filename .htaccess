@@ -1,15 +1,28 @@
 <IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteBase /
+    RewriteEngine On
+    RewriteBase /
 
-# Forward everything to PrevHP except requests in PrevHP directories
-RewriteCond %{REQUEST_URI} !/__
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule .* ___structure/html.php [L]
+    # Redirect directory requests to their trailing-slash versions.
+    # Do this before rewriting so the public URL never contains "_site".
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteCond %{DOCUMENT_ROOT}/_site/$1 -d
+    RewriteRule ^(.+)$ /$1/ [R=302,L]
 
-# Redirect requests to directories within __scripts to .js files
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(__scripts/.+)$ $1.js [L]
+    # Serve existing files from _site directly, without invoking PHP.
+    RewriteCond %{DOCUMENT_ROOT}/_site/$1 -f
+    RewriteRule ^(.+)$ _site/$1 [END]
+
+    # Redirect extensionless __scripts requests to their .js files.
+    RewriteCond %{DOCUMENT_ROOT}/_site/$1 !-f
+    RewriteCond %{DOCUMENT_ROOT}/_site/$1 !-d
+    RewriteCond %{DOCUMENT_ROOT}/_site/$1.js -f
+    RewriteRule ^(__scripts/.+)$ _site/$1.js [END]
+
+    # Preserve the existing exception for PrevHP's double-underscore paths.
+    RewriteCond %{REQUEST_URI} /__
+    RewriteRule ^(.+)$ _site/$1 [END]
+
+    # Everything else goes through PrevHP.
+    RewriteRule ^ _site/___structure/html.php [END]
 
 </IfModule>

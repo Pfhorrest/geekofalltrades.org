@@ -6,7 +6,7 @@ THUMB_SUFFIX = "thumb"
 THUMB_SIZE = 512
 
 package_dir = pathlib.Path(__file__).resolve().parent
-base_dir = package_dir.parent
+base_dir = package_dir.parent / "_site" / "photos"
 
 LOCATION_CACHE_FILE = package_dir / "_caches" / "locations.json"
 SUBJECT_CACHE_FILE = package_dir / "_caches" / "subjects.json"

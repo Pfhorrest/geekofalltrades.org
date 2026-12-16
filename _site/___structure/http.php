@@ -32,6 +32,10 @@ if (preg_match('#^/__scripts/.+#', $requestUri) && !is_file($requestedPath)) {
     }
 }
 
+// Otherwise, don't send PrevHP-specific paths through the page router.
+if (strpos($requestUri, '/__') !== false) {
+    return false;
+}
 // Otherwise, route everything else to html.php
 chdir($root.'/___structure');
 require 'html.php';

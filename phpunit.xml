@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit bootstrap="___structure/tests/bootstrap.php" colors="true">
+<phpunit bootstrap="_site/___structure/tests/bootstrap.php" colors="true">
   <testsuites>
     <testsuite name="App Tests">
-      <directory>___structure/tests</directory>
+      <directory>_site/___structure/tests</directory>
     </testsuite>
   </testsuites>
 </phpunit>

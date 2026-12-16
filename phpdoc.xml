@@ -7,14 +7,14 @@
     <title>PrevHP Documentation</title>
     
     <paths>
-        <output>_docs/php</output>
+        <output>docs/php</output>
         <cache>.phpdoc/cache</cache>
     </paths>
 
     <version number="1.0.0">
         <api format="php">
             <source dsn=".">
-                <path>___structure</path>
+                <path>_site/___structure</path>
             </source>
         </api>
     </version>

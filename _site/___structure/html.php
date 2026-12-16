@@ -23,11 +23,12 @@
 	 * 
 	 * @var string $root
 	*/
-	$root = root_determination(
-		php_sapi_name(),
-		$_SERVER['DOCUMENT_ROOT'] ?? '',
-		__DIR__
-	);
+	// $root = root_determination(
+	// 	php_sapi_name(),
+	// 	$_SERVER['DOCUMENT_ROOT'] ?? '',
+	// 	__DIR__
+	// );
+	$root = dirname(__DIR__);
 
 	/**  
 	 * External path of the requested document relative to the host.

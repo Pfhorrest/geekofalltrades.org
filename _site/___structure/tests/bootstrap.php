@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Always load Composer autoloader first
-require_once __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__ . '/../../../vendor/autoload.php';
 
 /**
  * The root of the project

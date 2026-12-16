@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # watch-python-photo-processor.sh
 #
-# Watches photos/process_photos' own source (not its venv, caches, or
+# Watches process_photos' own source (not its venv, caches, or
 # __pycache__ — those aren't source) and runs test:py after a quiet
-# period. Separate from watch-photos.sh, which excludes
-# process_photos/ entirely and owns the actual photo content instead.
+# period. Separate from watch-photos.sh, which owns the actual
+# photo content instead.
 #
 # Run via `npm run watch:ppp` (folded into `npm run dev`).
 
@@ -24,11 +24,11 @@ trap cleanup EXIT
 trap 'cleanup; exit 130' INT TERM
 
 watching_message() {
-    echo "Watching photos/process_photos/*.py (${QUIET_PERIOD}s quiet period)..."
+    echo "Watching process_photos/*.py (${QUIET_PERIOD}s quiet period)..."
 }
 watching_message
 
-fswatch --exclude '\.venv/' --exclude '_caches/' --exclude '__pycache__/' photos/process_photos | while IFS= read -r changed_path; do
+fswatch --exclude '\.venv/' --exclude '_caches/' --exclude '__pycache__/' process_photos | while IFS= read -r changed_path; do
     case "$changed_path" in
         *.py) date +%s > "$last_event_file" ;;
     esac
