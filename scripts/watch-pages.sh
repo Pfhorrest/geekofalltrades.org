@@ -70,8 +70,14 @@ while true; do
         [[ -z "$changed_path" ]] && continue
         dir="$(dirname "$changed_path")"
         rel_dir="${dir#"$REPO_ROOT"/}"
-        [[ "$rel_dir" == "$REPO_ROOT" ]] && rel_dir=""
 
+        # Strip the _site directory from the public URL path.
+        case "$rel_dir" in
+            _site) rel_dir="" ;;
+            _site/*) rel_dir="${rel_dir#_site/}" ;;
+        esac
+
+        [[ "$rel_dir" == "$REPO_ROOT" ]] && rel_dir=""
         # Avoid a double slash for the home page specifically (rel_dir
         # empty) — http://host:port// is a different, and apparently
         # differently-handled, request than http://host:port/.
