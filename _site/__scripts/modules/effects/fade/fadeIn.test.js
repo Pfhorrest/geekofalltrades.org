@@ -25,13 +25,21 @@ describe("fadeIn", () => {
         fadeIn(el, 300);
         expect(el.style.transitionDuration).toBe("300ms");
     });
-    it("fades in to nonzero opacity", () => __awaiter(void 0, void 0, void 0, function* () {
+    it("discards inline opacity", () => __awaiter(void 0, void 0, void 0, function* () {
         el.style.opacity = "0.5";
         fadeOut(el, 200);
         yield Promise.resolve();
         fadeIn(el, 200);
         yield Promise.resolve();
-        expect(el.style.opacity).not.toBe("0");
+        expect(getComputedStyle(el).opacity).not.toBe("0.5");
+    }));
+    it("fades in to nonzero opacity", () => __awaiter(void 0, void 0, void 0, function* () {
+        el.style.opacity = "0";
+        fadeOut(el, 200);
+        yield Promise.resolve();
+        fadeIn(el, 200);
+        yield Promise.resolve();
+        expect(getComputedStyle(el).opacity).not.toBe("0");
     }));
     it("reveals element if display is none", () => {
         el.style.display = "none";
