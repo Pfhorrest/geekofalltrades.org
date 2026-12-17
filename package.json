@@ -49,7 +49,7 @@
     "deploy:update:structure": "bash scripts/rsync-push.sh dev.geekofalltrades.org/_site/___structure geekofalltrades.org/_site/___structure --delete",
     "deploy:update:content": "bash scripts/rsync-push.sh dev.geekofalltrades.org geekofalltrades.org --exclude=_site/___structure/",
     "deploy:update": "npm run deploy:update:structure && npm run deploy:update:content",
-    "deploy:legacy": "bash scripts/rsync-push.sh old.geekofalltrades.org geekofalltrades.org --ignore-existing --exclude=/_site/___structure/",
+    "deploy:legacy": "bash scripts/rsync-push.sh old.geekofalltrades.org geekofalltrades.org/_site --ignore-existing --exclude=/_site/___structure/",
     "deploy:safe": "npm run health:stage && npm run health:prod && npm run snapshot:prod && npm run deploy:update && npm run health:prod && npm run tidy:prod && echo 'Deploy OK' || (echo 'Deploy FAILED — rolling back' && npm run rollback:prod)"
   },
   "allowScripts": {
