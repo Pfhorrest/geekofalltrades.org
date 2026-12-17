@@ -41,28 +41,28 @@ const balanceGridRows = (container: HTMLElement): void => {
 
   // Calculate balanced distribution
   const colCount = Math.ceil(items.length / itemRowCount);
-  console.log(
-    `Balancing ${items.length} items into ${itemRowCount} rows of up to ${colCount} items each.`,
-  );
+  // console.log(
+  //   `Balancing ${items.length} items into ${itemRowCount} rows of up to ${colCount} items each.`,
+  // );
 
   // Set grid-template-columns to enforce distribution
   container.style.gridTemplateColumns = `repeat(${colCount}, 1fr)`;
-  console.log(
-    `New grid template columns: ${container.style.gridTemplateColumns}`,
-  );
+  // console.log(
+  //   `New grid template columns: ${container.style.gridTemplateColumns}`,
+  // );
 
   // Approximately center the last row
   const remainder = items.length % colCount;
-  console.log(`Remainder: ${remainder}`);
+  // console.log(`Remainder: ${remainder}`);
   if (remainder > 0) {
     const indexOfFirstItemOfLastRow = items.length - remainder;
-    console.log(
-      `Index of first item of last row: ${indexOfFirstItemOfLastRow}`,
-    );
+    // console.log(
+    //   `Index of first item of last row: ${indexOfFirstItemOfLastRow}`,
+    // );
     const firstItemOfLastRow = items[indexOfFirstItemOfLastRow];
-    console.log(`First item of last row:`, firstItemOfLastRow);
+    // console.log(`First item of last row:`, firstItemOfLastRow);
     const lastRowGridColumnStart = Math.floor((colCount - remainder) / 2) + 1;
-    console.log(`Last row grid column start: ${lastRowGridColumnStart}`);
+    // console.log(`Last row grid column start: ${lastRowGridColumnStart}`);
     firstItemOfLastRow.style.gridColumnStart = `${lastRowGridColumnStart}`;
   }
 };
