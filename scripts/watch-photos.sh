@@ -43,8 +43,10 @@ fswatch "$PHOTO_ROOT" | while IFS= read -r changed_path; do
         *-thumb.*) continue ;;
     esac
 
-    # Only react to supported original image formats.
+    # Only react to supported original image formats
+    # and PHP files (which are used for the gallery pages).
     case "$filename" in
+        *.[pP][hH][pP] | \
         *.[jJ][pP][gG] | \
         *.[jJ][pP][eE][gG] | \
         *.[pP][nN][gG] | \
