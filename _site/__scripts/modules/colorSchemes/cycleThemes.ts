@@ -4,12 +4,15 @@ const GRAY_WINDOW = 24;
 // Times at which the automatic theme changes.
 const TRANSITIONS = [
   0, // Midnight
-  3 * 60, // 3 AM
-  9 * 60, // 9 AM
+  3 * 60 + 12, // 3:12 AM
+  9 * 60 - 12, // 8:48 AM
   12 * 60, // Noon
-  15 * 60, // 3 PM
-  21 * 60, // 9 PM
+  15 * 60 + 12, // 3:12 PM
+  21 * 60 - 12, // 8:48 PM
 ];
+// So that each theme is active for 144 minutes in each of its light and dark phases,
+// with a 48-minute gray transition period between each theme for 288 minutes of gray too.
+// (Where 288 minutes is 1/5 of 24 hours.)
 
 /**
  * Determine the automatic theme for a given local time.

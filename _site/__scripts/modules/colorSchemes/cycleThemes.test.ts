@@ -17,16 +17,16 @@ describe("getThemeForTime", () => {
   it("uses grays within 24 minutes of every transition", () => {
     const transitionWindows = [
       [0, 24],
-      [2, 36],
-      [3, 24],
-      [8, 36],
-      [9, 24],
+      [2, 48],
+      [3, 36],
+      [8, 24],
+      [9, 12],
       [11, 36],
       [12, 24],
-      [14, 36],
-      [15, 24],
-      [20, 36],
-      [21, 24],
+      [14, 48],
+      [15, 36],
+      [20, 24],
+      [21, 12],
       [23, 36],
     ];
 
@@ -36,10 +36,10 @@ describe("getThemeForTime", () => {
   });
 
   it("switches themes immediately outside the gray windows", () => {
-    expect(themeAt(2, 35)).toBe("cooler");
-    expect(themeAt(3, 25)).toBe("alien");
-    expect(themeAt(8, 35)).toBe("alien");
-    expect(themeAt(9, 25)).toBe("cooler");
+    expect(themeAt(2, 47)).toBe("cooler");
+    expect(themeAt(3, 37)).toBe("alien");
+    expect(themeAt(8, 23)).toBe("alien");
+    expect(themeAt(9, 13)).toBe("cooler");
     expect(themeAt(23, 35)).toBe("natural");
     expect(themeAt(0, 25)).toBe("cooler");
   });
