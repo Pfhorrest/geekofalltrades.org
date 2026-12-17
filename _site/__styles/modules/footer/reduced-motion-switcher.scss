@@ -53,22 +53,30 @@
 
       /* Reduced motion switchers */
       &.moreMotion {
-        @at-root html[data-reduced-motion^="-1"] & {
-          opacity: 1;
+        $moreMotion: &;
+        @at-root html[data-reduced-motion^="-1"] #{$moreMotion} {
           outline: 1px solid var(--black);
+          opacity: 1;
+        }
+        @at-root html[data-reduced-motion$="auto"] #{$moreMotion} {
+          opacity: 0.75;
         }
       }
       &.autoMotion {
         @at-root html:not([data-reduced-motion]) &,
           html[data-reduced-motion$="auto"] & {
-          opacity: 1;
           outline: 1px solid var(--black);
+          opacity: 1;
         }
       }
       &.lessMotion {
-        @at-root html[data-reduced-motion^="1"] & {
-          opacity: 1;
+        $lessMotion: &;
+        @at-root html[data-reduced-motion^="1"] #{$lessMotion} {
           outline: 1px solid var(--black);
+          opacity: 1;
+        }
+        @at-root html[data-reduced-motion$="auto"] #{$lessMotion} {
+          opacity: 0.75;
         }
       }
     }

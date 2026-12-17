@@ -14,21 +14,37 @@ export const hydrateMotionSwitcher = () => {
     // Measure FPS and set reduced-motion attribute if necessary
     // Initialize time, frame count, fps, etc
     let fpsTimer = 1;
-    // console.log("fpsTimer:", fpsTimer);
+    if (fpsTimer) {
+        // console.log("fpsTimer:", fpsTimer);
+    }
     let fpsTimerDelay = fpsTimer;
-    // console.log("fpsTimerDelay:", fpsTimerDelay);
+    if (fpsTimerDelay) {
+        // console.log("fpsTimerDelay:", fpsTimerDelay);
+    }
     let fpsTimestamp = performance.now();
-    // console.log("fpsTimestamp:", fpsTimestamp);
-    let fpsTimeStampInitial = fpsTimestamp;
-    // console.log("fpsTimeStampInitial:", fpsTimeStampInitial);
+    if (fpsTimestamp) {
+        // console.log("fpsTimestamp:", fpsTimestamp);
+    }
+    const fpsTimeStampInitial = fpsTimestamp;
+    if (fpsTimeStampInitial) {
+        // console.log("fpsTimeStampInitial:", fpsTimeStampInitial);
+    }
     let fpsTimeSinceInitial = fpsTimestamp - fpsTimeStampInitial;
-    // console.log("fpsTimeSinceInitial:", fpsTimeSinceInitial);
+    if (fpsTimeSinceInitial) {
+        // console.log("fpsTimeSinceInitial:", fpsTimeSinceInitial);
+    }
     let frameCount = 0;
-    // console.log("frameCount:", frameCount);
+    if (frameCount) {
+        // console.log("frameCount:", frameCount);
+    }
     let fps = 0;
-    // console.log("fps:", fps);
-    let fpsThreshold = 30;
-    // console.log("fpsThreshold:", fpsThreshold);
+    if (fps) {
+        // console.log("fps:", fps);
+    }
+    const fpsThreshold = 30;
+    if (fpsThreshold) {
+        // console.log("fpsThreshold:", fpsThreshold);
+    }
     const reducedMotionAttribute = html.getAttribute("data-reduced-motion") || "";
     let reducedMotionNumber = parseInt(reducedMotionAttribute.split("-")[0]) || 0;
     // Function to measure the frames per second
@@ -121,11 +137,17 @@ export const hydrateMotionSwitcher = () => {
         motionSwitcher.classList.add("reduced-motion-switcher");
         // Create the controls
         const moreMotion = createControl("motionSwitcher", "moreMotion", "More Motion");
-        // console.log("created moreMotion:", moreMotion);
+        if (moreMotion) {
+            // console.log("created moreMotion:", moreMotion);
+        }
         const autoMotion = createControl("motionSwitcher", "autoMotion", "Auto Motion");
-        // console.log("created autoMotion:", autoMotion);
+        if (autoMotion) {
+            // console.log("created autoMotion:", autoMotion);
+        }
         const lessMotion = createControl("motionSwitcher", "lessMotion", "Less Motion");
-        // console.log("created lessMotion:", lessMotion);
+        if (lessMotion) {
+            // console.log("created lessMotion:", lessMotion);
+        }
         // Add event listeners
         document.querySelectorAll(".moreMotion").forEach((control) => {
             // console.log("Setting up event listener on", control);

@@ -23,7 +23,7 @@
   --seaHue2: 210;
   --seaHue3: 240;
 
-  &[data-theme="warmer"] {
+  &[data-theme^="warmer"] {
     --skyHue3: 30;
     --skyHue2: 45;
     --skyHue1: 60;
@@ -31,7 +31,7 @@
     --seaHue2: 15;
     --seaHue3: 00;
   }
-  &[data-theme="cooler"] {
+  &[data-theme^="cooler"] {
     --skyHue3: 210;
     --skyHue2: 195;
     --skyHue1: 180;
@@ -39,7 +39,7 @@
     --seaHue2: 225;
     --seaHue3: 240;
   }
-  &[data-theme="alien"] {
+  &[data-theme^="alien"] {
     --skyHue3: 0;
     --skyHue2: 330;
     --skyHue1: 345;

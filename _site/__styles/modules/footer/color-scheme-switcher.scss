@@ -1,5 +1,6 @@
 @use "../root/layout/breakpoints.scss" as *;
 @use "../root/optional-motion.scss" as *;
+@use "../root/colors/prefers-color-scheme.scss" as *;
 
 /// Styles for the color-scheme-switcher controls
 /// @group main
@@ -37,7 +38,8 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      flex: 1 1 100%;
+      flex: 1 1 0;
+      min-width: 0;
 
       /* Spacing */
       padding: 0.25em 2em;
@@ -59,54 +61,86 @@
 
       /* Light and dark mode switchers */
       &.lightMode {
-        @at-root html[data-color-scheme="light"] & {
-          opacity: 1;
+        @include prefers-color-scheme("light") {
           outline: 1px solid var(--black);
+          opacity: 1;
+          @at-root html:not([data-color-scheme]) & {
+            opacity: 0.75;
+          }
         }
       }
       &.autoMode {
         @at-root html:not([data-color-scheme]) & {
-          opacity: 1;
           outline: 1px solid var(--black);
+          opacity: 1;
         }
       }
       &.darkMode {
-        @at-root html[data-color-scheme="dark"] & {
-          opacity: 1;
+        @include prefers-color-scheme("dark") {
           outline: 1px solid var(--black);
+          opacity: 1;
+          @at-root html:not([data-color-scheme]) & {
+            opacity: 0.75;
+          }
         }
       }
 
       /* Custom theme switchers */
       &.grays-theme {
-        @at-root html[data-theme="grays"] & {
-          opacity: 1;
+        $graysTheme: &;
+        @at-root html[data-theme^="grays"] #{$graysTheme} {
           outline: 1px solid var(--black);
+          opacity: 1;
+        }
+        @at-root html[data-theme$="auto"] #{$graysTheme} {
+          opacity: 0.75;
         }
       }
       &.warmer-theme {
-        @at-root html[data-theme="warmer"] & {
-          opacity: 1;
+        $warmerTheme: &;
+        @at-root html[data-theme^="warmer"] #{$warmerTheme} {
           outline: 1px solid var(--black);
+          opacity: 1;
+        }
+        @at-root html[data-theme$="auto"] #{$warmerTheme} {
+          opacity: 0.75;
         }
       }
       &.natural-theme {
-        @at-root html:not([data-theme]) &,
-          html[data-theme="natural"] & {
-          opacity: 1;
+        $naturalTheme: &;
+        @at-root html:not([data-theme]) #{$naturalTheme},
+          html[data-theme^="natural"] #{$naturalTheme} {
           outline: 1px solid var(--black);
+          opacity: 1;
+        }
+        @at-root html[data-theme$="auto"] #{$naturalTheme} {
+          opacity: 0.75;
         }
       }
       &.cooler-theme {
-        @at-root html[data-theme="cooler"] & {
-          opacity: 1;
+        $coolerTheme: &;
+        @at-root html[data-theme^="cooler"] #{$coolerTheme} {
           outline: 1px solid var(--black);
+          opacity: 1;
+        }
+        @at-root html[data-theme$="auto"] #{$coolerTheme} {
+          opacity: 0.75;
         }
       }
       &.alien-theme {
-        @at-root html[data-theme="alien"] & {
-          opacity: 1;
+        $alienTheme: &;
+        @at-root html[data-theme^="alien"] #{$alienTheme} {
           outline: 1px solid var(--black);
+          opacity: 1;
+        }
+        @at-root html[data-theme$="auto"] #{$alienTheme} {
+          opacity: 0.75;
+        }
+      }
+      &.auto-theme {
+        @at-root html[data-theme$="auto"] & {
+          outline: 1px solid var(--black);
+          opacity: 1;
         }
       }
     }

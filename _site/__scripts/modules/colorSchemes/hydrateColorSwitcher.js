@@ -1,5 +1,6 @@
 import { setPreference } from "../preferences/setPreference.js";
 import { deletePreference } from "../preferences/deletePreference.js";
+import { cycleThemes } from "./cycleThemes.js";
 /**
  * Creates color-scheme-switcher buttons and adds event listeners to control them
  *
@@ -25,11 +26,17 @@ export const hydrateColorSwitcher = () => {
         lightOrDarkSwitcher.classList.add("color-scheme-switcher");
         // Create the controls
         const lightMode = createControl("lightOrDarkSwitcher", "lightMode", "Light Mode");
-        // console.log("created lightMode:", lightMode);
+        if (lightMode) {
+            // console.log("created lightMode:", lightMode);
+        }
         const autoMode = createControl("lightOrDarkSwitcher", "autoMode", "Auto Mode");
-        // console.log("created autoMode:", autoMode);
+        if (autoMode) {
+            // console.log("created autoMode:", autoMode);
+        }
         const darkMode = createControl("lightOrDarkSwitcher", "darkMode", "Dark Mode");
-        // console.log("created darkMode:", darkMode);
+        if (darkMode) {
+            // console.log("created darkMode:", darkMode);
+        }
         // Add event listeners
         document.querySelectorAll(".lightMode").forEach((control) => {
             // console.log("Setting up event listener on", control);
@@ -61,15 +68,29 @@ export const hydrateColorSwitcher = () => {
         themeSwitcher.classList.add("color-scheme-switcher");
         // Create the controls
         const grays = createControl("themeSwitcher", "grays-theme", "Grays");
-        // console.log("created Grays:", grays);
-        const warmer = createControl("themeSwitcher", "warmer-theme", "Warmer");
-        // console.log("created Warmer:", warmer);
-        const natural = createControl("themeSwitcher", "natural-theme", "Natural");
-        // console.log("created Natural:", natural);
+        if (grays) {
+            // console.log("created Grays:", grays);
+        }
         const cooler = createControl("themeSwitcher", "cooler-theme", "Cooler");
-        // console.log("created Cooler:", cooler);
+        if (cooler) {
+            // console.log("created Cooler:", cooler);
+        }
+        const natural = createControl("themeSwitcher", "natural-theme", "Natural");
+        if (natural) {
+            // console.log("created Natural:", natural);
+        }
+        const warmer = createControl("themeSwitcher", "warmer-theme", "Warmer");
+        if (warmer) {
+            // console.log("created Warmer:", warmer);
+        }
         const alien = createControl("themeSwitcher", "alien-theme", "Alien");
-        // console.log("created Alien:", alien);
+        if (alien) {
+            // console.log("created Alien:", alien);
+        }
+        const autoTheme = createControl("themeSwitcher", "auto-theme", "Auto");
+        if (autoTheme) {
+            // console.log("created Auto:", autoTheme);
+        }
         // Add event listeners
         document.querySelectorAll(".grays-theme").forEach((control) => {
             // console.log("Setting up event listener on", control);
@@ -111,6 +132,20 @@ export const hydrateColorSwitcher = () => {
                 setPreference("theme", "alien");
             });
         });
+        document.querySelectorAll(".auto-theme").forEach((control) => {
+            // console.log("Setting up event listener on", control);
+            control.addEventListener("click", () => {
+                // console.log("Switch to auto theme");
+                let currentTheme = document.documentElement.getAttribute("data-theme");
+                if (!currentTheme) {
+                    currentTheme = "natural"; // Default to natural if no theme is set
+                }
+                const newTheme = currentTheme.split("/")[0]; // Remove any existing "/auto" suffix
+                document.documentElement.setAttribute("data-theme", `${newTheme}/auto`);
+                setPreference("theme", `${newTheme}/auto`);
+            });
+        });
+        cycleThemes(); // Start the automatic theme cycling
     }
 };
 //# sourceMappingURL=hydrateColorSwitcher.js.map

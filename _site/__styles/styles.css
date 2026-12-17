@@ -4,37 +4,37 @@
   /* Color variables */
   /* General site-wide color variables */
 }
-:root, :root[data-theme=natural] {
+:root, :root[data-theme^=natural] {
   --hm: 120;
   --hs: 60;
   --sm: 50%;
   --lmo: 75%;
 }
-:root[data-theme=grays] {
+:root[data-theme^=grays] {
   --sm: 0%;
 }
-:root[data-theme=grays] hr {
+:root[data-theme^=grays] hr {
   filter: grayscale(1) drop-shadow(0 2pt 1pt var(--shade));
 }
-:root[data-theme=warmer] {
+:root[data-theme^=warmer] {
   --hm: 45;
   --hs: 15;
 }
-:root[data-theme=warmer] hr {
+:root[data-theme^=warmer] hr {
   filter: hue-rotate(-75deg) drop-shadow(0 2pt 1pt var(--shade));
 }
-:root[data-theme=cooler] {
+:root[data-theme^=cooler] {
   --hm: 195;
   --hs: 15;
 }
-:root[data-theme=cooler] hr {
+:root[data-theme^=cooler] hr {
   filter: hue-rotate(75deg) drop-shadow(0 2pt 1pt var(--shade));
 }
-:root[data-theme=alien] {
+:root[data-theme^=alien] {
   --hm: 300;
   --hs: -60;
 }
-:root[data-theme=alien] hr {
+:root[data-theme^=alien] hr {
   filter: invert(1) drop-shadow(0 2pt 1pt var(--shade));
 }
 :root {
@@ -219,7 +219,7 @@
   --seaHue2: 210;
   --seaHue3: 240;
 }
-:root[data-theme=warmer] {
+:root[data-theme^=warmer] {
   --skyHue3: 30;
   --skyHue2: 45;
   --skyHue1: 60;
@@ -227,7 +227,7 @@
   --seaHue2: 15;
   --seaHue3: 00;
 }
-:root[data-theme=cooler] {
+:root[data-theme^=cooler] {
   --skyHue3: 210;
   --skyHue2: 195;
   --skyHue1: 180;
@@ -235,7 +235,7 @@
   --seaHue2: 225;
   --seaHue3: 240;
 }
-:root[data-theme=alien] {
+:root[data-theme^=alien] {
   --skyHue3: 0;
   --skyHue2: 330;
   --skyHue1: 345;
@@ -325,7 +325,11 @@
   /* Configurable spacing variables */
   --spacingFactor: 1;
   /* Calculated spacing variables */
-  --spacingRel: clamp(0.5rem, calc(100vw / 60), calc(var(--spacingFactor) * 1em));
+  --spacingRel: clamp(
+    0.5rem,
+    calc(100vw / 60),
+    calc(var(--spacingFactor) * 1em)
+  );
   --spacingAbs: clamp(
     0.5rem,
     calc(100vw / 60),
@@ -336,7 +340,11 @@
   /* Configurable spacing variables */
   --spacingFactor: 1;
   /* Calculated spacing variables */
-  --spacingRel: clamp(0.5rem, calc(100vw / 60), calc(var(--spacingFactor) * 1em));
+  --spacingRel: clamp(
+    0.5rem,
+    calc(100vw / 60),
+    calc(var(--spacingFactor) * 1em)
+  );
   --spacingAbs: clamp(
     0.5rem,
     calc(100vw / 60),
@@ -570,10 +578,18 @@ header h1 {
 @media (min-width: 40rem) {
   header h1 {
     --flame-scale: 2.25em;
-    --h1-background-flames-larger-radial-gradient-start-stop-color: var(--white);
-    --h1-background-flames-larger-radial-gradient-end-stop-color: var(--skyMist);
-    --h1-background-flames-smaller-radial-gradient-start-stop-color: var(--white);
-    --h1-background-flames-smaller-radial-gradient-end-stop-color: var(--skyMist);
+    --h1-background-flames-larger-radial-gradient-start-stop-color: var(
+      --white
+    );
+    --h1-background-flames-larger-radial-gradient-end-stop-color: var(
+      --skyMist
+    );
+    --h1-background-flames-smaller-radial-gradient-start-stop-color: var(
+      --white
+    );
+    --h1-background-flames-smaller-radial-gradient-end-stop-color: var(
+      --skyMist
+    );
     /* Wind and waves background */
     background: url(/_media/images/flames-smaller.svg) no-repeat, url(/_media/images/flames-larger.svg) no-repeat, url(/_media/images/flames-smaller.svg) no-repeat, url(/_media/images/flames-larger.svg) no-repeat, url(/_media/images/flames-smaller.svg) no-repeat, url(/_media/images/flames-larger.svg) no-repeat, linear-gradient(transparent calc(50% - 1em), hsl(from var(--skyMist) h s l/1) 50%, hsl(from var(--seaMist) h s l/1) 50%, transparent calc(50% + 1em)), linear-gradient(to bottom, transparent 0%, var(--cloudColor) 18.75%, var(--cloudLight) 21.875%, transparent 25%, var(--cloudColor) 34.375%, var(--cloudLight) 35.9375%, transparent 37.5%, var(--cloudColor) 42.1875%, var(--cloudLight) 42.96875%, transparent 43.75%, var(--cloudColor) 46.09375%, var(--cloudLight) 46.484375%, transparent 46.875%, var(--cloudColor) 48.046875%, var(--cloudLight) 48.2421875%, transparent 48.4375%, var(--cloudColor) 49.0234375%, var(--cloudLight) 49.12109375%, transparent 49.21875%, var(--cloudColor) 49.51171875%, var(--cloudLight) 49.560546875%, transparent 49.609375%, var(--cloudColor) 49.755859375%, var(--cloudLight) 49.7802734375%, transparent 49.8046875%, var(--cloudColor) 49.8779296875%, var(--cloudLight) 49.8901367188%, transparent 49.90234375%, var(--cloudColor) 49.9389648438%, var(--cloudLight) 49.9450683594%, transparent 49.951171875%, transparent 50.048828125%, var(--swellLight) 50.0793457031%, var(--swellColor) 50.0854492188%, transparent 50.09765625%, var(--swellLight) 50.1586914063%, var(--swellColor) 50.1708984375%, transparent 50.1953125%, var(--swellLight) 50.3173828125%, var(--swellColor) 50.341796875%, transparent 50.390625%, var(--swellLight) 50.634765625%, var(--swellColor) 50.68359375%, transparent 50.78125%, var(--swellLight) 51.26953125%, var(--swellColor) 51.3671875%, transparent 51.5625%, var(--swellLight) 52.5390625%, var(--swellColor) 52.734375%, transparent 53.125%, var(--swellLight) 55.078125%, var(--swellColor) 55.46875%, transparent 56.25%, var(--swellLight) 60.15625%, var(--swellColor) 60.9375%, transparent 62.5%, var(--swellLight) 70.3125%, var(--swellColor) 71.875%, transparent 75%, var(--swellLight) 90.625%, var(--swellColor) 93.75%, transparent 100%), url(/_media/images/header-background.jpg), linear-gradient(to bottom, var(--skyColor3) 0%, var(--skyColor2) 37.5%, var(--skyColor1) 50%, var(--seaColor1) 50%, var(--seaColor2) 62.5%, var(--seaColor3) 100%);
     background-size: var(--flame-scale), var(--flame-scale), calc(var(--flame-scale) * 3), calc(var(--flame-scale) * 3), calc(var(--flame-scale) * 3 * 3), calc(var(--flame-scale) * 3 * 3), 100%, 100% 100%, 100% 100%, auto;
@@ -622,7 +638,7 @@ header h1 {
   }
   header h1 > span {
     /* Display the first line of text, now that there's room;
-       and sort it before the logo */
+     and sort it before the logo */
   }
   header h1 > span:first-of-type {
     display: inline;
@@ -648,7 +664,7 @@ header h1 {
     opacity: 0.5;
   }
   header h1 > span {
-    --script-translate: calc(2*100%/3);
+    --script-translate: calc(2 * 100%/3);
   }
   header h1 > span:first-of-type::before {
     background-image: url(/_media/images/script-goat.svg);
@@ -2057,7 +2073,8 @@ main section .gallery {
     (
         80ch - (var(--gin) - 1 + 2 * 5) * var(--spacing) - var(--gin) * 2 *
           1pt - 1pt
-      ) / var(--gin)
+      ) /
+      var(--gin)
   );
   --gImg: calc(var(--gim) - 2 * var(--spacing));
 }
@@ -2763,7 +2780,8 @@ footer #footerAnchor .decor::after {
   display: flex;
   justify-content: center;
   align-items: center;
-  flex: 1 1 100%;
+  flex: 1 1 0;
+  min-width: 0;
   /* Spacing */
   padding: 0.25em 2em;
   /* Borders */
@@ -2780,47 +2798,97 @@ footer #footerAnchor .decor::after {
   letter-spacing: 0.125ch;
   /* Light and dark mode switchers */
 }
-html[data-color-scheme=light] .color-scheme-switcher a.lightMode {
-  opacity: 1;
+@media (prefers-color-scheme: light) {
+  .color-scheme-switcher a.lightMode {
+    outline: 1px solid var(--black);
+    opacity: 1;
+  }
+  html:not([data-color-scheme]) .color-scheme-switcher a.lightMode {
+    opacity: 0.75;
+  }
+}
+.color-scheme-switcher a.lightMode[data-color-scheme=light], html[data-color-scheme=light] .color-scheme-switcher a.lightMode {
   outline: 1px solid var(--black);
+  opacity: 1;
+}
+html:not([data-color-scheme]) .color-scheme-switcher a.lightMode[data-color-scheme=light], html:not([data-color-scheme]) html[data-color-scheme=light] .color-scheme-switcher a.lightMode {
+  opacity: 0.75;
 }
 
 html:not([data-color-scheme]) .color-scheme-switcher a.autoMode {
-  opacity: 1;
   outline: 1px solid var(--black);
+  opacity: 1;
 }
 
-html[data-color-scheme=dark] .color-scheme-switcher a.darkMode {
-  opacity: 1;
+@media (prefers-color-scheme: dark) {
+  .color-scheme-switcher a.darkMode {
+    outline: 1px solid var(--black);
+    opacity: 1;
+  }
+  html:not([data-color-scheme]) .color-scheme-switcher a.darkMode {
+    opacity: 0.75;
+  }
+}
+.color-scheme-switcher a.darkMode[data-color-scheme=dark], html[data-color-scheme=dark] .color-scheme-switcher a.darkMode {
   outline: 1px solid var(--black);
+  opacity: 1;
+}
+html:not([data-color-scheme]) .color-scheme-switcher a.darkMode[data-color-scheme=dark], html:not([data-color-scheme]) html[data-color-scheme=dark] .color-scheme-switcher a.darkMode {
+  opacity: 0.75;
 }
 
 .color-scheme-switcher a {
   /* Custom theme switchers */
 }
-html[data-theme=grays] .color-scheme-switcher a.grays-theme {
-  opacity: 1;
+html[data-theme^=grays] .color-scheme-switcher a.grays-theme {
   outline: 1px solid var(--black);
+  opacity: 1;
 }
 
-html[data-theme=warmer] .color-scheme-switcher a.warmer-theme {
-  opacity: 1;
-  outline: 1px solid var(--black);
+html[data-theme$=auto] .color-scheme-switcher a.grays-theme {
+  opacity: 0.75;
 }
 
-html:not([data-theme]) .color-scheme-switcher a.natural-theme, html[data-theme=natural] .color-scheme-switcher a.natural-theme {
-  opacity: 1;
+html[data-theme^=warmer] .color-scheme-switcher a.warmer-theme {
   outline: 1px solid var(--black);
+  opacity: 1;
 }
 
-html[data-theme=cooler] .color-scheme-switcher a.cooler-theme {
-  opacity: 1;
-  outline: 1px solid var(--black);
+html[data-theme$=auto] .color-scheme-switcher a.warmer-theme {
+  opacity: 0.75;
 }
 
-html[data-theme=alien] .color-scheme-switcher a.alien-theme {
-  opacity: 1;
+html:not([data-theme]) .color-scheme-switcher a.natural-theme,
+html[data-theme^=natural] .color-scheme-switcher a.natural-theme {
   outline: 1px solid var(--black);
+  opacity: 1;
+}
+
+html[data-theme$=auto] .color-scheme-switcher a.natural-theme {
+  opacity: 0.75;
+}
+
+html[data-theme^=cooler] .color-scheme-switcher a.cooler-theme {
+  outline: 1px solid var(--black);
+  opacity: 1;
+}
+
+html[data-theme$=auto] .color-scheme-switcher a.cooler-theme {
+  opacity: 0.75;
+}
+
+html[data-theme^=alien] .color-scheme-switcher a.alien-theme {
+  outline: 1px solid var(--black);
+  opacity: 1;
+}
+
+html[data-theme$=auto] .color-scheme-switcher a.alien-theme {
+  opacity: 0.75;
+}
+
+html[data-theme$=auto] .color-scheme-switcher a.auto-theme {
+  outline: 1px solid var(--black);
+  opacity: 1;
 }
 
 .color-scheme-switcher {
@@ -2875,18 +2943,26 @@ html[data-theme=alien] .color-scheme-switcher a.alien-theme {
   /* Reduced motion switchers */
 }
 html[data-reduced-motion^="-1"] .reduced-motion-switcher a.moreMotion {
-  opacity: 1;
   outline: 1px solid var(--black);
+  opacity: 1;
+}
+
+html[data-reduced-motion$=auto] .reduced-motion-switcher a.moreMotion {
+  opacity: 0.75;
 }
 
 html:not([data-reduced-motion]) .reduced-motion-switcher a.autoMotion, html[data-reduced-motion$=auto] .reduced-motion-switcher a.autoMotion {
-  opacity: 1;
   outline: 1px solid var(--black);
+  opacity: 1;
 }
 
 html[data-reduced-motion^="1"] .reduced-motion-switcher a.lessMotion {
-  opacity: 1;
   outline: 1px solid var(--black);
+  opacity: 1;
+}
+
+html[data-reduced-motion$=auto] .reduced-motion-switcher a.lessMotion {
+  opacity: 0.75;
 }
 
 .reduced-motion-switcher {
