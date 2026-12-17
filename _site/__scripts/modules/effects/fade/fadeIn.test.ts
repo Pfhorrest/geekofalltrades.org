@@ -22,6 +22,20 @@ describe("fadeIn", () => {
     expect(el.style.transitionDuration).toBe("300ms");
   });
 
+  it("fades in to nonzero opacity", async () => {
+    el.style.opacity = "0.5";
+
+    fadeOut(el, 200);
+
+    await Promise.resolve();
+
+    fadeIn(el, 200);
+
+    await Promise.resolve();
+
+    expect(el.style.opacity).not.toBe("0");
+  });
+
   it("reveals element if display is none", () => {
     el.style.display = "none";
 
