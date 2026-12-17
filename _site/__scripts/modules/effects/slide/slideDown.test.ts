@@ -21,7 +21,9 @@ describe("slideDown", () => {
 
   beforeEach(() => {
     document.body.innerHTML = "";
-    document.head.querySelectorAll("style[data-slide-down-test]").forEach((style) => style.remove());
+    document.head
+      .querySelectorAll("style[data-slide-down-test]")
+      .forEach((style) => style.remove());
     el = document.createElement("div");
     document.body.appendChild(el);
     vi.useFakeTimers();
@@ -92,7 +94,7 @@ describe("slideDown", () => {
   it("uses the element's --display value when a stylesheet keeps it hidden", () => {
     document.head.insertAdjacentHTML(
       "beforeend",
-      '<style data-slide-down-test>.forced-hidden { display: none; }</style>',
+      "<style data-slide-down-test>.forced-hidden { display: none; }</style>",
     );
     el.classList.add("forced-hidden");
     el.style.setProperty("--display", "grid");
@@ -107,7 +109,7 @@ describe("slideDown", () => {
   it("falls back to block display when a stylesheet keeps the element hidden without --display", () => {
     document.head.insertAdjacentHTML(
       "beforeend",
-      '<style data-slide-down-test>.forced-hidden { display: none; }</style>',
+      "<style data-slide-down-test>.forced-hidden { display: none; }</style>",
     );
     el.classList.add("forced-hidden");
     mockExpandableHeight(el, 100);

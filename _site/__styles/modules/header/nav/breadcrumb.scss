@@ -40,7 +40,9 @@
     outline: none;
     border-top-left-radius: calc(0.5 * var(--rounding));
     border-top-right-radius: calc(0.5 * var(--rounding));
-    box-shadow: 1pt 1pt 0pt transparent inset, -1pt 0pt 0pt transparent inset,
+    box-shadow:
+      1pt 1pt 0pt transparent inset,
+      -1pt 0pt 0pt transparent inset,
       1pt 1pt 0 0 var(--shade) inset;
 
     /* Typography */
@@ -80,8 +82,10 @@
       &:active,
       &.current {
         /* Get skeueomorphic */
-        box-shadow: 1pt 1pt 0pt var(--gloss) inset,
-          -1pt 0pt 0pt var(--shade) inset, 1pt 1pt 0 0 transparent inset;
+        box-shadow:
+          1pt 1pt 0pt var(--gloss) inset,
+          -1pt 0pt 0pt var(--shade) inset,
+          1pt 1pt 0 0 transparent inset;
         /* Shift background gradient to top (for highlight effect) */
         background-position-y: 0%;
         /* Come to full opacity */

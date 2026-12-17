@@ -1,12 +1,12 @@
 /**
  * Gets the transition-duration of element in ms.
- * 
+ *
  * It first tries to get the value of the CSS variable `--dur`.
  * If that doesn't exist, it tries to get the value of the CSS property
  * `transition-duration`. If that doesn't exist either, it defaults to 0.
  *
  * @param {HTMLElement} element - The element to get the transition-duration from
- * 
+ *
  * @returns The transition-duration of the element in ms
  */
 export const getDuration = (element: HTMLElement): number => {

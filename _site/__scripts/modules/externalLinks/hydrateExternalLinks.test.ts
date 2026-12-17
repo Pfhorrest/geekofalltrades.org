@@ -52,7 +52,7 @@ describe("hydrateExternalLinks", () => {
 
     expect(openSpy).toHaveBeenCalledWith(
       "https://external-site.test/page",
-      "_blank"
+      "_blank",
     );
   });
 

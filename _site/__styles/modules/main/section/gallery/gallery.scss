@@ -72,7 +72,8 @@
       (
           80ch - (var(--gin) - 1 + 2 * 5) * var(--spacing) - var(--gin) * 2 *
             1pt - 1pt
-        ) / var(--gin)
+        ) /
+        var(--gin)
     ); // The extra 1pt is a fudge for a problem of unknown origin
 
     // Gallery image size
@@ -84,7 +85,7 @@
         justify-content: center;
         grid-template-rows: subgrid;
         grid-row: span 1;
-        grid-auto-rows: max-content
+        grid-auto-rows: max-content;
       }
       &:has(.item .title) {
         .item:has(> :nth-child(2)) {

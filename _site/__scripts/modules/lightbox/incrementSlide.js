@@ -33,7 +33,7 @@ export const incrementSlide = (stepCount) => __awaiter(void 0, void 0, void 0, f
         // Wait for the new image to load and decode
         yield Promise.all([
             delayForEvent(lightboxImage, "load"),
-            lightboxImage.decode().catch(() => { })
+            lightboxImage.decode().catch(() => { }),
         ]);
         // Fade in the new image
         // console.log("Image loaded. Fading in.");

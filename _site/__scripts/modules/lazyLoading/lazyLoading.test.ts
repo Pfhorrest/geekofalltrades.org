@@ -18,7 +18,7 @@ describe("lazy loading test suite", () => {
     (globalThis as any).IntersectionObserver = class {
       constructor(
         cb: IntersectionObserverCallback,
-        _options?: IntersectionObserverInit
+        _options?: IntersectionObserverInit,
       ) {
         observerCallback = cb;
       }
@@ -44,7 +44,7 @@ describe("lazy loading test suite", () => {
         right: 100,
         width: 100,
         height: 100,
-      } as DOMRect);
+      }) as DOMRect;
 
     document.body.appendChild(img);
     initLazyLoading();
@@ -66,7 +66,7 @@ describe("lazy loading test suite", () => {
         right: 100,
         width: 100,
         height: 100,
-      } as DOMRect);
+      }) as DOMRect;
 
     document.body.appendChild(img);
     initLazyLoading();
@@ -90,7 +90,7 @@ describe("lazy loading test suite", () => {
         bottom: 2100,
         left: 0,
         right: 100,
-      } as DOMRect);
+      }) as DOMRect;
 
     document.body.appendChild(picture);
     initLazyLoading();
@@ -108,7 +108,7 @@ describe("lazy loading test suite", () => {
           isIntersecting: true,
         } as unknown as IntersectionObserverEntry,
       ],
-      {} as IntersectionObserver
+      {} as IntersectionObserver,
     );
 
     expect(source.srcset).toBe("img.webp");
@@ -128,7 +128,7 @@ describe("lazy loading test suite", () => {
         bottom: 2100,
         left: 0,
         right: 100,
-      } as DOMRect);
+      }) as DOMRect;
 
     document.body.appendChild(img);
     initLazyLoading();
@@ -140,7 +140,7 @@ describe("lazy loading test suite", () => {
           isIntersecting: true,
         } as unknown as IntersectionObserverEntry,
       ],
-      {} as IntersectionObserver
+      {} as IntersectionObserver,
     );
 
     expect(img.src).toContain("image.jpg");
@@ -151,12 +151,24 @@ describe("lazy loading test suite", () => {
     const img = document.createElement("img");
     img.src = "deferred.jpg";
     img.getBoundingClientRect = () =>
-      ({ top: 2000, bottom: 2100, left: 0, right: 100, width: 100, height: 100 } as DOMRect);
+      ({
+        top: 2000,
+        bottom: 2100,
+        left: 0,
+        right: 100,
+        width: 100,
+        height: 100,
+      }) as DOMRect;
     document.body.appendChild(img);
 
     initLazyLoading();
     observerCallback(
-      [{ target: img, isIntersecting: false } as unknown as IntersectionObserverEntry],
+      [
+        {
+          target: img,
+          isIntersecting: false,
+        } as unknown as IntersectionObserverEntry,
+      ],
       {} as IntersectionObserver,
     );
 
@@ -171,7 +183,14 @@ describe("lazy loading test suite", () => {
     img.src = "image.jpg";
     img.srcset = "small.jpg 1x, large.jpg 2x";
     img.getBoundingClientRect = () =>
-      ({ top: 2000, bottom: 2100, left: 0, right: 100, width: 100, height: 100 } as DOMRect);
+      ({
+        top: 2000,
+        bottom: 2100,
+        left: 0,
+        right: 100,
+        width: 100,
+        height: 100,
+      }) as DOMRect;
     document.body.appendChild(img);
 
     initLazyLoading();
@@ -179,7 +198,12 @@ describe("lazy loading test suite", () => {
     expect(img.dataset.srcset).toBe("small.jpg 1x, large.jpg 2x");
 
     observerCallback(
-      [{ target: img, isIntersecting: true } as unknown as IntersectionObserverEntry],
+      [
+        {
+          target: img,
+          isIntersecting: true,
+        } as unknown as IntersectionObserverEntry,
+      ],
       {} as IntersectionObserver,
     );
 
@@ -194,7 +218,14 @@ describe("lazy loading test suite", () => {
     source.srcset = "standalone.webp";
     picture.appendChild(source);
     picture.getBoundingClientRect = () =>
-      ({ top: 2000, bottom: 2100, left: 0, right: 100, width: 100, height: 100 } as DOMRect);
+      ({
+        top: 2000,
+        bottom: 2100,
+        left: 0,
+        right: 100,
+        width: 100,
+        height: 100,
+      }) as DOMRect;
     document.body.appendChild(picture);
 
     initLazyLoading();
@@ -202,7 +233,12 @@ describe("lazy loading test suite", () => {
     expect(source.dataset.srcset).toBe("standalone.webp");
 
     observerCallback(
-      [{ target: picture, isIntersecting: true } as unknown as IntersectionObserverEntry],
+      [
+        {
+          target: picture,
+          isIntersecting: true,
+        } as unknown as IntersectionObserverEntry,
+      ],
       {} as IntersectionObserver,
     );
 

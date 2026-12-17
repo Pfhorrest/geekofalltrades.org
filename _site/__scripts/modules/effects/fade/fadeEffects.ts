@@ -15,7 +15,7 @@ export { fadeIn, fadeOut };
  */
 export const fadeToggle = (
   element: HTMLElement,
-  duration: number = getDuration(element)
+  duration: number = getDuration(element),
 ): void => {
   // Get the element's current opacity
   const currentOpacity = parseFloat(getComputedStyle(element).opacity);

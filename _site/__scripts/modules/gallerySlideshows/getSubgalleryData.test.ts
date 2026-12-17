@@ -170,7 +170,6 @@ describe("findSubgalleryLink", () => {
   });
 });
 
-
 describe("getSubgalleryData", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -217,20 +216,26 @@ describe("getSubgalleryData", () => {
     const secondResult = await getSubgalleryData(item);
 
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock).toHaveBeenCalledWith("http://localhost:3000/photos/2026/09/04/");
-    expect(firstResult).toEqual([{
-      title: "A bird",
-      description: "",
-      imgSrc: "http://localhost:3000/photos/2026/09/04/thumb.jpeg",
-      imgAlt: "Bird",
-      fullImageSrc: "http://localhost:3000/photos/2026/09/04/full.jpeg",
-      coverTitle: "A bird",
-    }]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://localhost:3000/photos/2026/09/04/",
+    );
+    expect(firstResult).toEqual([
+      {
+        title: "A bird",
+        description: "",
+        imgSrc: "http://localhost:3000/photos/2026/09/04/thumb.jpeg",
+        imgAlt: "Bird",
+        fullImageSrc: "http://localhost:3000/photos/2026/09/04/full.jpeg",
+        coverTitle: "A bird",
+      },
+    ]);
     expect(secondResult).toEqual(firstResult);
   });
 
   it("caches a successful empty subgallery rather than fetching it again", async () => {
-    fetchMock.mockResolvedValue(successfulResponse("<main><p>No gallery items</p></main>"));
+    fetchMock.mockResolvedValue(
+      successfulResponse("<main><p>No gallery items</p></main>"),
+    );
     const item = createLinkedItem();
 
     await expect(getSubgalleryData(item)).resolves.toEqual([]);
@@ -261,7 +266,11 @@ describe("getSubgalleryData", () => {
     fetchMock
       .mockRejectedValueOnce(new Error("first failure"))
       .mockRejectedValueOnce(new Error("second failure"))
-      .mockResolvedValueOnce(successfulResponse(`<div class="gallery"><div class="item"><img src="ok.jpeg"></div></div>`));
+      .mockResolvedValueOnce(
+        successfulResponse(
+          `<div class="gallery"><div class="item"><img src="ok.jpeg"></div></div>`,
+        ),
+      );
     const item = createLinkedItem();
 
     await getSubgalleryData(item); // Fail; skip one call.

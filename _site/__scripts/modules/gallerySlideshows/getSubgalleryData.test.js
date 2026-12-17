@@ -163,14 +163,16 @@ describe("getSubgalleryData", () => {
         const secondResult = yield getSubgalleryData(item);
         expect(fetchMock).toHaveBeenCalledOnce();
         expect(fetchMock).toHaveBeenCalledWith("http://localhost:3000/photos/2026/09/04/");
-        expect(firstResult).toEqual([{
+        expect(firstResult).toEqual([
+            {
                 title: "A bird",
                 description: "",
                 imgSrc: "http://localhost:3000/photos/2026/09/04/thumb.jpeg",
                 imgAlt: "Bird",
                 fullImageSrc: "http://localhost:3000/photos/2026/09/04/full.jpeg",
                 coverTitle: "A bird",
-            }]);
+            },
+        ]);
         expect(secondResult).toEqual(firstResult);
     }));
     it("caches a successful empty subgallery rather than fetching it again", () => __awaiter(void 0, void 0, void 0, function* () {

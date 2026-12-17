@@ -9,17 +9,17 @@
  * pixels.
  *
  * @param {number} [n=2] - The breakpoint number (1-6).
- * 
+ *
  * @returns {number} The breakpoint value in pixels.
  */
 export const getBreakpoint = (n: number = 2): number => {
   // Get the styles of the root element, which is where the CSS variables are defined
   const rootStyles: CSSStyleDeclaration = getComputedStyle(
-    document.documentElement
+    document.documentElement,
   );
   // Get the value of the CSS variable representing the breakpoint
   const bp: number = parseFloat(
-    rootStyles.getPropertyValue(`--bp${n}`) as string
+    rootStyles.getPropertyValue(`--bp${n}`) as string,
   );
   // Get the font size of the root element
   const fontSize: number = parseFloat(rootStyles.fontSize);

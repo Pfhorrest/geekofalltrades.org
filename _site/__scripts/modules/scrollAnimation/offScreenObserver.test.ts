@@ -31,7 +31,7 @@ describe("offScreenObserver", () => {
 
   const makeEntry = (
     target: Element,
-    isIntersecting: boolean
+    isIntersecting: boolean,
   ): IntersectionObserverEntry =>
     ({
       target,
@@ -41,7 +41,7 @@ describe("offScreenObserver", () => {
       rootBounds: null,
       intersectionRatio: isIntersecting ? 1 : 0,
       time: performance.now(),
-    } as IntersectionObserverEntry);
+    }) as IntersectionObserverEntry;
 
   it("removes 'off-screen' class when element enters viewport", () => {
     const element = document.createElement("div");

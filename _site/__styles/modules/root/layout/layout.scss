@@ -1,6 +1,6 @@
-@use './breakpoints.scss' as *;
-@use './spacing.scss' as *;
-@use './rounding.scss' as *;
+@use "./breakpoints.scss" as *;
+@use "./spacing.scss" as *;
+@use "./rounding.scss" as *;
 
 /// Layout variables
 /// @group layout
@@ -12,12 +12,12 @@
 ///  - Breakpoint variables
 
 @mixin layout {
-    /* Spacing variables */
-    @include spacing;
+  /* Spacing variables */
+  @include spacing;
 
-    /* Rounding variables */
-    @include rounding;
+  /* Rounding variables */
+  @include rounding;
 
-    /* Breakpoint variables */
-    @include breakpoints;
+  /* Breakpoint variables */
+  @include breakpoints;
 }

@@ -34,8 +34,10 @@ export const hydrateMotionSwitcher = () => {
   let fpsThreshold: number = 30;
   // console.log("fpsThreshold:", fpsThreshold);
 
-  const reducedMotionAttribute: string = html.getAttribute("data-reduced-motion") || "";
-  let reducedMotionNumber: number = parseInt(reducedMotionAttribute.split("-")[0]) || 0;
+  const reducedMotionAttribute: string =
+    html.getAttribute("data-reduced-motion") || "";
+  let reducedMotionNumber: number =
+    parseInt(reducedMotionAttribute.split("-")[0]) || 0;
 
   // Function to measure the frames per second
   const measureFPS = () => {

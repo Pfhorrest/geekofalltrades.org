@@ -31,20 +31,27 @@
     /* Borders */
     border: 0pt solid var(--cw75);
     border-radius: var(--rounding);
-    box-shadow: 2pt 2pt 1pt transparent, -2pt -2pt 2pt transparent,
-      1pt 1pt 0pt transparent inset, -1pt -1pt 0pt transparent inset,
-      0 0 0 1pt var(--gloss) inset, 0 0 0 1pt var(--shade);
+    box-shadow:
+      2pt 2pt 1pt transparent,
+      -2pt -2pt 2pt transparent,
+      1pt 1pt 0pt transparent inset,
+      -1pt -1pt 0pt transparent inset,
+      0 0 0 1pt var(--gloss) inset,
+      0 0 0 1pt var(--shade);
     &:hover,
     &:focus,
     &:active {
-      box-shadow: 2pt 2pt 1pt var(--shade), -2pt -2pt 2pt var(--gloss),
-        1pt 1pt 0pt var(--gloss) inset, -1pt -1pt 0pt var(--shade) inset,
-        0 0 0 1pt transparent inset, 0 0 0 1pt transparent;
+      box-shadow:
+        2pt 2pt 1pt var(--shade),
+        -2pt -2pt 2pt var(--gloss),
+        1pt 1pt 0pt var(--gloss) inset,
+        -1pt -1pt 0pt var(--shade) inset,
+        0 0 0 1pt transparent inset,
+        0 0 0 1pt transparent;
     }
 
     /* Background */
     background-color: var(--white);
-    
 
     /* Typography */
     text-align: center;

@@ -37,7 +37,7 @@ export const hydrateToggleButtons = () => {
           className,
           innerText: text,
           role: "button",
-        })
+        }),
       );
 
     // Create the controls

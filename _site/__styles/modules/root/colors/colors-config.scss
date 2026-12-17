@@ -21,7 +21,7 @@
     --lmo: 75%; // Main lightness offset; contrast from background
   }
 
-    &[data-theme="grays"] {
+  &[data-theme="grays"] {
     // Saturation
     --sm: 0%; // Main saturation
     hr {

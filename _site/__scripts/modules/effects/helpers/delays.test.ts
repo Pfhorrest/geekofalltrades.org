@@ -92,9 +92,11 @@ describe("delayForEvent", () => {
 
   it("resolves after an explicit timeout when the event never arrives", async () => {
     let resolved = false;
-    const waiting = delayForEvent(element, "transitionend", undefined, 75).then(() => {
-      resolved = true;
-    });
+    const waiting = delayForEvent(element, "transitionend", undefined, 75).then(
+      () => {
+        resolved = true;
+      },
+    );
 
     vi.advanceTimersByTime(74);
     await Promise.resolve();

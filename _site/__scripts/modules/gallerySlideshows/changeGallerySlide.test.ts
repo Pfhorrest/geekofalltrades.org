@@ -113,7 +113,6 @@ describe("encodeCoverQueryValue", () => {
   });
 });
 
-
 describe("changeGallerySlide", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -143,14 +142,16 @@ describe("changeGallerySlide", () => {
     const decode = vi.fn().mockRejectedValue(new Error("decode failed"));
     Object.defineProperty(img, "decode", { configurable: true, value: decode });
 
-    await changeGallerySlide(item, [{
-      title: 'New <span class="maybe">title</span>',
-      description: "New description",
-      imgSrc: "2026/new-thumb.jpeg",
-      imgAlt: "A new bird",
-      fullImageSrc: "photos/2026/new image.jpeg",
-      coverTitle: "A & B",
-    }]);
+    await changeGallerySlide(item, [
+      {
+        title: 'New <span class="maybe">title</span>',
+        description: "New description",
+        imgSrc: "2026/new-thumb.jpeg",
+        imgAlt: "A new bird",
+        fullImageSrc: "photos/2026/new image.jpeg",
+        coverTitle: "A & B",
+      },
+    ]);
 
     expect(img.getAttribute("src")).toBe("2026/new-thumb.jpeg");
     expect(img.alt).toBe("A new bird");
@@ -158,12 +159,18 @@ describe("changeGallerySlide", () => {
     expect(item.querySelector(".title")!.innerHTML).toBe(
       'New <span class="maybe">title</span>',
     );
-    expect(item.querySelector(".description")!.innerHTML).toBe("New description");
-    expect(item.querySelector<HTMLAnchorElement>("a.cover")!.getAttribute("href")).toBe(
-      "?display=photos/2026/new+image.jpeg&title=A+%26+B",
+    expect(item.querySelector(".description")!.innerHTML).toBe(
+      "New description",
     );
+    expect(
+      item.querySelector<HTMLAnchorElement>("a.cover")!.getAttribute("href"),
+    ).toBe("?display=photos/2026/new+image.jpeg&title=A+%26+B");
 
-    const fadedElements = [img, item.querySelector(".title")!, item.querySelector(".description")!];
+    const fadedElements = [
+      img,
+      item.querySelector(".title")!,
+      item.querySelector(".description")!,
+    ];
     for (const element of fadedElements) {
       expect(fadeOut).toHaveBeenCalledWith(element, 200, false);
       expect(fadeIn).toHaveBeenCalledWith(element, 200, false);
@@ -174,28 +181,36 @@ describe("changeGallerySlide", () => {
 
   it("continues if preloading fails", async () => {
     preloadShouldFail = true;
-    const item = createItemFixture('<div class="item"><img src="old.jpeg" alt="old"></div>');
+    const item = createItemFixture(
+      '<div class="item"><img src="old.jpeg" alt="old"></div>',
+    );
     const img = item.querySelector("img")!;
     Object.defineProperty(img, "decode", {
       configurable: true,
       value: vi.fn().mockResolvedValue(undefined),
     });
 
-    await expect(changeGallerySlide(item, [{
-      title: "",
-      description: "",
-      imgSrc: "broken.jpeg",
-      imgAlt: "broken image",
-      fullImageSrc: "",
-      coverTitle: "",
-    }])).resolves.toBeUndefined();
+    await expect(
+      changeGallerySlide(item, [
+        {
+          title: "",
+          description: "",
+          imgSrc: "broken.jpeg",
+          imgAlt: "broken image",
+          fullImageSrc: "",
+          coverTitle: "",
+        },
+      ]),
+    ).resolves.toBeUndefined();
 
     expect(img.getAttribute("src")).toBe("broken.jpeg");
     expect(fadeIn).toHaveBeenCalledWith(img, 200, false);
   });
 
   it("returns without changing anything when there are no entries", async () => {
-    const item = createItemFixture('<div class="item"><img src="old.jpeg" alt="old"></div>');
+    const item = createItemFixture(
+      '<div class="item"><img src="old.jpeg" alt="old"></div>',
+    );
 
     await changeGallerySlide(item, []);
 
@@ -205,23 +220,29 @@ describe("changeGallerySlide", () => {
   });
 
   it("returns when an item has no elements to fade", async () => {
-    const item = createItemFixture('<div class="item"><p>Nothing to animate</p></div>');
+    const item = createItemFixture(
+      '<div class="item"><p>Nothing to animate</p></div>',
+    );
 
-    await changeGallerySlide(item, [{
-      title: "Title",
-      description: "Description",
-      imgSrc: "image.jpeg",
-      imgAlt: "image",
-      fullImageSrc: "image.jpeg",
-      coverTitle: "Title",
-    }]);
+    await changeGallerySlide(item, [
+      {
+        title: "Title",
+        description: "Description",
+        imgSrc: "image.jpeg",
+        imgAlt: "image",
+        fullImageSrc: "image.jpeg",
+        coverTitle: "Title",
+      },
+    ]);
 
     expect(fadeOut).not.toHaveBeenCalled();
     expect(delay).not.toHaveBeenCalled();
   });
 
   it("wraps to the last entry when the prior entry is first and the random choice repeats it", async () => {
-    const item = createItemFixture('<div class="item"><img src="old.jpeg" alt="old"></div>');
+    const item = createItemFixture(
+      '<div class="item"><img src="old.jpeg" alt="old"></div>',
+    );
     const img = item.querySelector("img")!;
     Object.defineProperty(img, "decode", {
       configurable: true,
@@ -229,8 +250,22 @@ describe("changeGallerySlide", () => {
     });
     vi.spyOn(Math, "random").mockReturnValue(0);
     const entries = [
-      { title: "First", description: "", imgSrc: "first.jpeg", imgAlt: "first", fullImageSrc: "", coverTitle: "" },
-      { title: "Last", description: "", imgSrc: "last.jpeg", imgAlt: "last", fullImageSrc: "", coverTitle: "" },
+      {
+        title: "First",
+        description: "",
+        imgSrc: "first.jpeg",
+        imgAlt: "first",
+        fullImageSrc: "",
+        coverTitle: "",
+      },
+      {
+        title: "Last",
+        description: "",
+        imgSrc: "last.jpeg",
+        imgAlt: "last",
+        fullImageSrc: "",
+        coverTitle: "",
+      },
     ];
 
     await changeGallerySlide(item, entries);

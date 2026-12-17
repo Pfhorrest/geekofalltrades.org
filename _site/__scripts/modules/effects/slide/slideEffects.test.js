@@ -20,7 +20,9 @@ describe("slideToggle", () => {
         vi.restoreAllMocks();
     });
     it("calls slideUp when element is visible", () => {
-        const upSpy = vi.spyOn(slideUpModule, "slideUp").mockImplementation(() => __awaiter(void 0, void 0, void 0, function* () { }));
+        const upSpy = vi
+            .spyOn(slideUpModule, "slideUp")
+            .mockImplementation(() => __awaiter(void 0, void 0, void 0, function* () { }));
         const downSpy = vi
             .spyOn(slideDownModule, "slideDown")
             .mockImplementation(() => __awaiter(void 0, void 0, void 0, function* () { }));
@@ -31,7 +33,9 @@ describe("slideToggle", () => {
     });
     it("calls slideDown when element is hidden", () => {
         el.style.display = "none";
-        const upSpy = vi.spyOn(slideUpModule, "slideUp").mockImplementation(() => __awaiter(void 0, void 0, void 0, function* () { }));
+        const upSpy = vi
+            .spyOn(slideUpModule, "slideUp")
+            .mockImplementation(() => __awaiter(void 0, void 0, void 0, function* () { }));
         const downSpy = vi
             .spyOn(slideDownModule, "slideDown")
             .mockImplementation(() => __awaiter(void 0, void 0, void 0, function* () { }));
@@ -42,7 +46,9 @@ describe("slideToggle", () => {
     });
     it("uses getDuration when no duration is provided", () => {
         el.style.display = "none";
-        const upSpy = vi.spyOn(slideUpModule, "slideUp").mockImplementation(() => __awaiter(void 0, void 0, void 0, function* () { }));
+        const upSpy = vi
+            .spyOn(slideUpModule, "slideUp")
+            .mockImplementation(() => __awaiter(void 0, void 0, void 0, function* () { }));
         const downSpy = vi
             .spyOn(slideDownModule, "slideDown")
             .mockImplementation(() => __awaiter(void 0, void 0, void 0, function* () { }));

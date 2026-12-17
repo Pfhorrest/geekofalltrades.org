@@ -44,7 +44,7 @@ export const enableFlexBalancing = (selector) => {
         mutationObserver.observe(container, {
             childList: true,
             attributes: true,
-            subtree: false
+            subtree: false,
         });
     }
 };

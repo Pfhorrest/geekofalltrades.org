@@ -7,7 +7,8 @@
 
 export const slides = (() => {
   let v: NodeListOf<HTMLAnchorElement>;
-  return (n?: NodeListOf<HTMLAnchorElement>) => (n && n.length > 0 ? (v = n) : v);
+  return (n?: NodeListOf<HTMLAnchorElement>) =>
+    n && n.length > 0 ? (v = n) : v;
 })();
 
 export const slideIndex = (() => {

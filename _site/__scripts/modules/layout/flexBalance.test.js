@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi, } from "vitest";
 import { enableFlexBalancing } from "./flexBalance";
 describe("enableFlexBalancing", () => {
     let container;
@@ -66,9 +66,11 @@ describe("enableFlexBalancing", () => {
     it("attaches ResizeObserver and MutationObserver", () => {
         enableFlexBalancing(".balanced-flex");
         expect(globalThis.resizeSpy).toHaveBeenCalledOnce();
-        expect(ResizeObserver.mock.instances[0].observe).toHaveBeenCalled();
+        expect(ResizeObserver.mock
+            .instances[0].observe).toHaveBeenCalled();
         expect(globalThis.mutationSpy).toHaveBeenCalledOnce();
-        expect(MutationObserver.mock.instances[0].observe).toHaveBeenCalled();
+        expect(MutationObserver.mock
+            .instances[0].observe).toHaveBeenCalled();
     });
 });
 //# sourceMappingURL=flexBalance.test.js.map

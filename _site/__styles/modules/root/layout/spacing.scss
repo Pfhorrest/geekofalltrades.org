@@ -9,12 +9,18 @@
   $spacingType: "Rel"; // Default to local font size (Rel) or root (Abs)
 
   /* Calculated spacing variables */
-  --spacingRel: clamp(0.5rem, calc(100vw / 60), calc(var(--spacingFactor) * 1em));
+  --spacingRel: clamp(
+    0.5rem,
+    calc(100vw / 60),
+    calc(var(--spacingFactor) * 1em)
+  );
   --spacingAbs: clamp(
     0.5rem,
     calc(100vw / 60),
     calc(var(--spacingFactor) * 1rem)
   );
-  $spacingCalc: if(sass($spacingType == "Rel"): --spacingRel; else: --spacingAbs);
+  $spacingCalc: if(
+    sass($spacingType == "Rel"): --spacingRel; else: --spacingAbs
+  );
   --spacing: var(#{$spacingCalc});
 }

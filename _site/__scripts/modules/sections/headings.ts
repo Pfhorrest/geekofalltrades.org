@@ -2,7 +2,7 @@ import { toggleSection } from "./someSection/someSection";
 
 /**
  * Initializse toggling sections by clicking their headings
- * 
+ *
  * @returns {void}
  */
 export const hydrateSectionHeadings = (): void => {
@@ -10,7 +10,7 @@ export const hydrateSectionHeadings = (): void => {
   // Find all headings of sections, and for each one ...
   (
     document.querySelectorAll<HTMLElement>(
-      "section > h2, section > h3, section > h4, section > h5, section > h6"
+      "section > h2, section > h3, section > h4, section > h5, section > h6",
     ) as NodeListOf<HTMLElement>
   ).forEach((heading) => {
     // Get the section containing the heading
@@ -29,7 +29,7 @@ export const hydrateSectionHeadings = (): void => {
             child.tagName.toLowerCase() === "h6" ||
             (child.tagName.toLowerCase() === "p" &&
               child.classList.contains("description"))
-          )
+          ),
       ).length > 0
     ) {
       // console.log(`Found section '${heading.innerText}' to hydrate`);

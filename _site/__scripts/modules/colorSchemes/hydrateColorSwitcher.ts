@@ -15,19 +15,19 @@ export const hydrateColorSwitcher = () => {
     const createControl = (
       container: string,
       className: string,
-      text: string
+      text: string,
     ) =>
       document.getElementById(container)?.appendChild(
         Object.assign(document.createElement("a"), {
           className,
           innerText: text,
           role: "button",
-        })
+        }),
       );
 
     // Set up the color-scheme-switcher container
     const lightOrDarkSwitcher = footer.appendChild(
-      document.createElement("div")
+      document.createElement("div"),
     );
     lightOrDarkSwitcher.id = "lightOrDarkSwitcher";
     lightOrDarkSwitcher.classList.add("color-scheme-switcher");
@@ -36,19 +36,19 @@ export const hydrateColorSwitcher = () => {
     const lightMode = createControl(
       "lightOrDarkSwitcher",
       "lightMode",
-      "Light Mode"
+      "Light Mode",
     );
     // console.log("created lightMode:", lightMode);
     const autoMode = createControl(
       "lightOrDarkSwitcher",
       "autoMode",
-      "Auto Mode"
+      "Auto Mode",
     );
     // console.log("created autoMode:", autoMode);
     const darkMode = createControl(
       "lightOrDarkSwitcher",
       "darkMode",
-      "Dark Mode"
+      "Dark Mode",
     );
     // console.log("created darkMode:", darkMode);
 

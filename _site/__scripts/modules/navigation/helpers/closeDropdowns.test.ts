@@ -8,7 +8,7 @@ describe("closeDropdowns", () => {
 
   beforeEach(() => {
     vi.spyOn(effects, "slideUp").mockImplementation(async () => {});
-     delayPromise = new Promise((resolve) => {
+    delayPromise = new Promise((resolve) => {
       resolveDelay = resolve;
     });
     vi.spyOn(effects, "delayForEvent").mockReturnValue(delayPromise);

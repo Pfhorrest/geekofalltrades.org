@@ -38,13 +38,18 @@
 
     /* Borders */
     border-radius: calc(0.5 * var(--rounding));
-    box-shadow: 1pt 1pt 0pt transparent inset, -1pt -1pt 0pt transparent inset,
-      1pt 1pt 1pt transparent, 0 0 0 1pt var(--shade) inset;
+    box-shadow:
+      1pt 1pt 0pt transparent inset,
+      -1pt -1pt 0pt transparent inset,
+      1pt 1pt 1pt transparent,
+      0 0 0 1pt var(--shade) inset;
     &:hover,
     &:focus,
     &:active {
-      box-shadow: 1pt 1pt 0pt var(--gloss) inset,
-        -1pt -1pt 0pt var(--shade) inset, 1pt 1pt 1pt var(--shade),
+      box-shadow:
+        1pt 1pt 0pt var(--gloss) inset,
+        -1pt -1pt 0pt var(--shade) inset,
+        1pt 1pt 1pt var(--shade),
         0 0 0 1pt transparent inset;
       background-size: 100% 100%;
     }

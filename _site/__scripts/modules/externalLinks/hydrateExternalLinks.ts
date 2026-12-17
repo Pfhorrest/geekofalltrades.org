@@ -9,7 +9,7 @@ export const hydrateExternalLinks = (): void => {
   const links = document.querySelectorAll<HTMLAnchorElement>(
     'a[rel="external"], a[href^="http"]:not([href*="' +
       location.hostname +
-      '"])'
+      '"])',
   );
   // console.log(`Found ${links.length} external links`);
   // Loop over each link and add an event listener to it.

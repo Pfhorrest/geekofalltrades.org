@@ -8,8 +8,8 @@
   @media (prefers-color-scheme: $mode) {
     @content;
   }
-  &[data-color-scheme=#{$mode}],
-  html[data-color-scheme=#{$mode}] & {
+  &[data-color-scheme="#{$mode}"],
+  html[data-color-scheme="#{$mode}"] & {
     @content;
   }
 }

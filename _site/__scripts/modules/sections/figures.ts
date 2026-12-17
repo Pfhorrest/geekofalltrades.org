@@ -8,8 +8,8 @@
  * @returns {void}
  */
 export const alternateFigures = (): void => {
-    const figures = document.querySelectorAll<HTMLElement>("section figure");
-    figures.forEach((fig, i) => {
-        fig.style.setProperty("--fig-index", String(i % 2));
-    });
+  const figures = document.querySelectorAll<HTMLElement>("section figure");
+  figures.forEach((fig, i) => {
+    fig.style.setProperty("--fig-index", String(i % 2));
+  });
 };

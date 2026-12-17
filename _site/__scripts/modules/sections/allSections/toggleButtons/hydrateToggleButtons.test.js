@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { hydrateToggleButtons, cleanupToggleListener } from "./hydrateToggleButtons";
+import { hydrateToggleButtons, cleanupToggleListener, } from "./hydrateToggleButtons";
 import { toggleToggleButtons } from "./toggleToggleButtons";
 import { expandSections, collapseSections, expandAnchorSectionCollapseOthers, } from "../allSections";
 // Mock the toggleToggleButtons module

@@ -50,13 +50,16 @@ const fetchedSvg = new Map<string, Promise<string | null>>();
 const svgTemplates = new Map<string, Promise<SvgTemplate | null>>();
 const rootDefaults = new Map<string, string>();
 const targetStates = new WeakMap<Element, Map<string, TargetState>>();
-const registeredTargets = new Map<HTMLElement, Map<SvgThemeProperty, RegisteredTarget>>();
+const registeredTargets = new Map<
+  HTMLElement,
+  Map<SvgThemeProperty, RegisteredTarget>
+>();
 let defaultsStyle: HTMLStyleElement | null = null;
 let listenersInitialized = false;
 
 /**
  * Determines if a string represents a literal color value.
- * 
+ *
  * @param value The string to check.
  *
  * @returns True if the string is a literal color value, false otherwise.
@@ -64,26 +67,32 @@ let listenersInitialized = false;
 const isLiteralColor = (value: string): boolean => {
   const color = value.trim();
   if (!color) return false;
-  if (/^(none|currentcolor|inherit|initial|unset|revert|revert-layer|context-fill|context-stroke)$/i.test(color)) {
+  if (
+    /^(none|currentcolor|inherit|initial|unset|revert|revert-layer|context-fill|context-stroke)$/i.test(
+      color,
+    )
+  ) {
     return false;
   }
   if (/\bvar\s*\(/i.test(color) || /^url\s*\(/i.test(color)) return false;
   return typeof CSS !== "undefined" && CSS.supports("color", color);
-}
+};
 
 /** Converts a string to a slug suitable for use as a CSS custom property name.
- * 
+ *
  * @param value The string to convert.
- * 
+ *
  * @returns The slugified string.
-*/
+ */
 const slug = (value: string): string => {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "") || "unnamed";
-}
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "") || "unnamed"
+  );
+};
 
 /**
  * Creates a CSS variable name for the given element and property.
@@ -97,11 +106,11 @@ const slug = (value: string): string => {
 const createVariableName = (
   prefix: string,
   objectId: string,
-  property: SvgColorProperty
+  property: SvgColorProperty,
 ): string => {
   // Keep the SVG property name as the suffix: stop-color stays stop-color, etc.
   return `--${prefix}-${slug(objectId)}-${property}`;
-}
+};
 
 /**
  * Records a default value for a CSS variable.
@@ -117,40 +126,44 @@ const recordDefault = (
   priorities: Map<string, number>,
   variable: string,
   value: string,
-  priority: number
+  priority: number,
 ): void => {
   // Inline styles outrank stylesheet rules, which outrank presentation attributes.
   if (!priorities.has(variable) || priority >= priorities.get(variable)!) {
     defaults.set(variable, value.trim());
     priorities.set(variable, priority);
   }
-}
+};
 
 /**
  * Finds all matches of a pattern in a string.
- * 
+ *
  * @param value The string to search
  * @param pattern The regular expression pattern
- * 
+ *
  * @returns An array of all matches
  */
 const findMatches = (value: string, pattern: RegExp): RegExpExecArray[] => {
-  const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
   const globalPattern = new RegExp(pattern.source, flags);
   const matches: RegExpExecArray[] = [];
   let match: RegExpExecArray | null;
   while ((match = globalPattern.exec(value)) !== null) matches.push(match);
   return matches;
-}
+};
 
 /**
  * Extracts information about an SVG URL.
- * 
+ *
  * @param rawUrl The raw URL string
- * 
+ *
  * @returns An object containing the fetch URL, fragment, and parsed URL, or null if parsing fails
  */
-const svgUrlInfo = (rawUrl: string): { fetchUrl: string; fragment: string; url: URL } | null => {
+const svgUrlInfo = (
+  rawUrl: string,
+): { fetchUrl: string; fragment: string; url: URL } | null => {
   try {
     const url = new URL(rawUrl, document.baseURI);
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
@@ -162,13 +175,13 @@ const svgUrlInfo = (rawUrl: string): { fetchUrl: string; fragment: string; url: 
   } catch {
     return null;
   }
-}
+};
 
 /**
  * Extracts the URL from a regex match.
- * 
+ *
  * @param match The regex match
- * 
+ *
  * @returns The extracted URL
  */
 const extractUrl = (match: RegExpMatchArray | RegExpExecArray): string => {
@@ -176,13 +189,13 @@ const extractUrl = (match: RegExpMatchArray | RegExpExecArray): string => {
   const quotedSingle = match[2];
   const unquoted = match[3];
   return (quotedDouble ?? quotedSingle ?? unquoted ?? "").trim();
-}
+};
 
 /**
  * Fetches the content of an SVG file.
- * 
+ *
  * @param url The URL of the SVG file to fetch
- * 
+ *
  * @returns A promise resolving to the SVG content or null if the fetch fails
  */
 const fetchSvg = (url: string): Promise<string | null> => {
@@ -194,7 +207,7 @@ const fetchSvg = (url: string): Promise<string | null> => {
     fetchedSvg.set(url, pending);
   }
   return pending;
-}
+};
 
 /**
  * Replaces color declarations in the given element with CSS variables.
@@ -208,7 +221,7 @@ const replaceColorDeclarations = (
   element: Element,
   prefix: string,
   defaults: Map<string, string>,
-  priorities: Map<string, number>
+  priorities: Map<string, number>,
 ): void => {
   // Anonymous SVG nodes are intentionally left alone. Give each object that should
   // be themeable an id in the SVG source, rather than relying on generated numbering.
@@ -239,17 +252,21 @@ const replaceColorDeclarations = (
 
       const variable = createVariableName(prefix, objectId, property);
       recordDefault(defaults, priorities, variable, original, 3);
-      style.setProperty(property, `var(${variable})`, style.getPropertyPriority(property));
+      style.setProperty(
+        property,
+        `var(${variable})`,
+        style.getPropertyPriority(property),
+      );
     }
   }
-}
+};
 
 /**
  * Finds all elements that match the given selector within the root element.
- * 
+ *
  * @param root The root element to search within.
  * @param selector The CSS selector to match.
- * 
+ *
  * @returns An array of matching elements.
  */
 const matchingElements = (root: Element, selector: string): Element[] => {
@@ -261,11 +278,11 @@ const matchingElements = (root: Element, selector: string): Element[] => {
     // Some SVG/CSS selector forms may not be supported by querySelectorAll.
     return [];
   }
-}
+};
 
 /**
  * Rewrites CSS rules to use themeable variables.
- * 
+ *
  * @param rules An array of CSS rules to rewrite
  * @param root The root element to search within
  * @param prefix The prefix for the themeable variables
@@ -277,7 +294,7 @@ const rewriteCssRules = (
   root: Element,
   prefix: string,
   defaults: Map<string, string>,
-  priorities: Map<string, number>
+  priorities: Map<string, number>,
 ): void => {
   for (const rule of Array.from(rules)) {
     if (rule instanceof CSSStyleRule) {
@@ -293,7 +310,11 @@ const rewriteCssRules = (
 
         const variable = createVariableName(prefix, objectId, property);
         recordDefault(defaults, priorities, variable, original, 2);
-        rule.style.setProperty(property, `var(${variable})`, rule.style.getPropertyPriority(property));
+        rule.style.setProperty(
+          property,
+          `var(${variable})`,
+          rule.style.getPropertyPriority(property),
+        );
       }
     } else if ("cssRules" in rule) {
       // Recurse into @media, @supports, and other grouping rules.
@@ -302,15 +323,15 @@ const rewriteCssRules = (
         root,
         prefix,
         defaults,
-        priorities
+        priorities,
       );
     }
   }
-}
+};
 
 /**
  * Rewrites embedded CSS styles to use themeable variables.
- * 
+ *
  * @param root The root element to search within
  * @param prefix The prefix for the themeable variables
  * @param defaults A map of default values for the themeable variables
@@ -320,7 +341,7 @@ function rewriteEmbeddedStyles(
   root: Element,
   prefix: string,
   defaults: Map<string, string>,
-  priorities: Map<string, number>
+  priorities: Map<string, number>,
 ): void {
   for (const styleElement of Array.from(root.querySelectorAll("style"))) {
     try {
@@ -339,10 +360,10 @@ function rewriteEmbeddedStyles(
 
 /**
  * Builds an SVG template with themeable color variables.
- * 
+ *
  * @param xml The XML string representing the SVG
  * @param prefix The prefix for the themeable variables
- * 
+ *
  * @returns The SVG template or null if parsing fails
  */
 const buildSvgTemplate = (xml: string, prefix: string): SvgTemplate | null => {
@@ -371,17 +392,17 @@ const buildSvgTemplate = (xml: string, prefix: string): SvgTemplate | null => {
     source: new XMLSerializer().serializeToString(document),
     defaults,
   };
-}
+};
 
 /**
  * Generates the CSS property name for the given SVG theme property.
- * 
+ *
  * @param property The SVG theme property for which to generate a CSS property name.
  *
  * @returns The generated CSS property name.
  */
 const cssProperty = (
-  property: SvgThemeProperty
+  property: SvgThemeProperty,
 ): "background-image" | "mask-image" | "list-style-image" => {
   switch (property) {
     case "background":
@@ -393,30 +414,37 @@ const cssProperty = (
     case "list-style-image":
       return "list-style-image";
   }
-}
+};
 
 /**
  * Gets the target state for a given element and key.
- * 
+ *
  * @param element The element for which to get the state
  * @param key The key for which to get the state
- * 
+ *
  * @returns The target state or undefined if not found
  */
-const getTargetState = (element: Element, key: string): TargetState | undefined => {
+const getTargetState = (
+  element: Element,
+  key: string,
+): TargetState | undefined => {
   return targetStates.get(element)?.get(key);
 };
 
 /**
  * Saves the target state for a given element and key.
- * 
+ *
  * @param element The element for which to save the state
  * @param key The key for which to save the state
  * @param property The CSS property for which to save the state
- * 
+ *
  * @returns The saved target state
  */
-const saveTargetState = (element: HTMLElement, key: string, property: string): TargetState => {
+const saveTargetState = (
+  element: HTMLElement,
+  key: string,
+  property: string,
+): TargetState => {
   let states = targetStates.get(element);
   if (!states) {
     states = new Map<string, TargetState>();
@@ -433,40 +461,50 @@ const saveTargetState = (element: HTMLElement, key: string, property: string): T
   };
   states.set(key, state);
   return state;
-}
+};
 
 /**
  * Restores the original CSS property value for a given element and state.
- * 
+ *
  * @param element The element for which to restore the property
  * @param property The CSS property to restore
- * 
+ *
  * @param state The target state
  */
-const restoreOriginalProperty = (element: HTMLElement, property: string, state: TargetState): void => {
+const restoreOriginalProperty = (
+  element: HTMLElement,
+  property: string,
+  state: TargetState,
+): void => {
   if (state.originalInlineValue) {
-    element.style.setProperty(property, state.originalInlineValue, state.originalInlinePriority);
+    element.style.setProperty(
+      property,
+      state.originalInlineValue,
+      state.originalInlinePriority,
+    );
   } else {
     element.style.removeProperty(property);
   }
   state.generatedValue = null;
-}
+};
 
 /**
  * Checks if a string contains an SVG URL.
- * 
+ *
  * @param value The string to check
- * 
+ *
  * @returns True if the string contains an SVG URL, false otherwise
  */
 const hasSvgUrl = (value: string): boolean => {
   const pattern = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
-  return findMatches(value, pattern).some((match) => svgUrlInfo(extractUrl(match)) !== null);
+  return findMatches(value, pattern).some(
+    (match) => svgUrlInfo(extractUrl(match)) !== null,
+  );
 };
 
 /**
  * Generates a prefix for the element based on its tag name.
- * 
+ *
  * @param element The HTML element for which to generate a prefix.
  *
  * @returns The generated prefix.
@@ -475,57 +513,61 @@ const elementPrefix = (element: HTMLElement): string => {
   // The function receives an element rather than its originating CSS selector, so use
   // its tag name (e.g. h1) to keep variable names stable and easy to predict.
   return slug(element.localName);
-}
+};
 
 /**
  * Generates a prefix for the property based on its type.
- * 
+ *
  * @param property The SVG theme property for which to generate a prefix.
  *
  * @returns The generated prefix.
  */
 const propertyPrefix = (property: SvgThemeProperty): string => {
   // Both shorthand and longhand spellings address the same image layer.
-  if (property === "background" || property === "background-image") return "background";
+  if (property === "background" || property === "background-image")
+    return "background";
   if (property === "mask" || property === "mask-image") return "mask";
   return property;
-}
+};
 
 /**
  * Generates a slug for the given asset URL.
- * 
+ *
  * @param url The URL of the asset.
- * 
+ *
  * @returns The generated slug.
  */
 const assetSlug = (url: URL): string => {
   const filename = url.pathname.split("/").pop() || "svg";
   return slug(filename.replace(/\.svg$/i, ""));
-}
+};
 
 /**
  * Fetches the SVG template for a given URL and prefix.
- * 
+ *
  * @param url The URL of the SVG file to fetch
  * @param prefix The prefix for the template
- * 
+ *
  * @returns A promise resolving to the SVG template or null if the fetch fails
  */
-const getSvgTemplate = (url: string, prefix: string): Promise<SvgTemplate | null> => {
+const getSvgTemplate = (
+  url: string,
+  prefix: string,
+): Promise<SvgTemplate | null> => {
   const key = `${url}\n${prefix}`;
   let pending = svgTemplates.get(key);
   if (!pending) {
     pending = fetchSvg(url).then((source) =>
-      source === null ? null : buildSvgTemplate(source, prefix)
+      source === null ? null : buildSvgTemplate(source, prefix),
     );
     svgTemplates.set(key, pending);
   }
   return pending;
-}
+};
 
 /**
  * Registers the default color values for the SVG theme.
- * 
+ *
  * @param defaults A map of default values for the themeable variables
  */
 const registerDefaults = (defaults: Map<string, string>): void => {
@@ -543,49 +585,55 @@ const registerDefaults = (defaults: Map<string, string>): void => {
   defaultsStyle.textContent = `:root {\n${Array.from(rootDefaults)
     .map(([name, value]) => `  ${name}: ${value};`)
     .join("\n")}\n}`;
-}
+};
 
 /**
  * Resolves the template for a given element.
- * 
+ *
  * @param template The SVG template
  * @param element The element for which to resolve the template
- * 
+ *
  * @returns The resolved SVG string
  */
 const resolveTemplate = (template: SvgTemplate, element: Element): string => {
   const computed = getComputedStyle(element);
-  return template.source.replace(/var\(\s*(--[a-z0-9_-]+)\s*\)/gi, (whole, variable: string) => {
-    if (!template.defaults.has(variable)) return whole;
-    return computed.getPropertyValue(variable).trim() || template.defaults.get(variable)!;
-  });
-}
+  return template.source.replace(
+    /var\(\s*(--[a-z0-9_-]+)\s*\)/gi,
+    (whole, variable: string) => {
+      if (!template.defaults.has(variable)) return whole;
+      return (
+        computed.getPropertyValue(variable).trim() ||
+        template.defaults.get(variable)!
+      );
+    },
+  );
+};
 
 /**
  * Creates a data URL for an SVG string and fragment.
- * 
+ *
  * @param svg The SVG string
  * @param fragment The fragment identifier
- * 
+ *
  * @returns The data URL
  */
 const makeDataUrl = (svg: string, fragment: string): string => {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}${fragment}`;
-}
+};
 
 /**
  * Transforms a CSS property value by resolving SVG URLs.
- * 
+ *
  * @param value The CSS property value
  * @param element The element for which to transform the property
  * @param property The SVG theme property
- * 
+ *
  * @returns A promise resolving to the transformed value and a flag indicating whether it was changed
  */
 const transformPropertyValue = async (
   value: string,
   element: HTMLElement,
-  property: SvgThemeProperty
+  property: SvgThemeProperty,
 ): Promise<{ value: string; changed: boolean }> => {
   const urlPattern = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
   const matches = findMatches(value, urlPattern);
@@ -622,13 +670,13 @@ const transformPropertyValue = async (
   }
   result += value.slice(lastIndex);
   return { value: result, changed: true };
-}
+};
 
 /**
  * Processes a target element and its associated CSS property.
- * 
+ *
  * @param target The target element and property to process
- * 
+ *
  * @returns A promise resolving when the processing is complete
  */
 const processTarget = async (target: RegisteredTarget): Promise<void> => {
@@ -644,12 +692,20 @@ const processTarget = async (target: RegisteredTarget): Promise<void> => {
   if (!hasSvgUrl(sourceValue)) return;
 
   state = state || saveTargetState(element, key, property);
-  const transformed = await transformPropertyValue(sourceValue, element, targetProperty);
+  const transformed = await transformPropertyValue(
+    sourceValue,
+    element,
+    targetProperty,
+  );
   if (!transformed.changed) return;
 
-  element.style.setProperty(property, transformed.value, state.originalInlinePriority);
+  element.style.setProperty(
+    property,
+    transformed.value,
+    state.originalInlinePriority,
+  );
   state.generatedValue = transformed.value;
-}
+};
 
 /**
  * Refreshes all registered targets.
@@ -662,7 +718,7 @@ const refreshAll = async (): Promise<void> => {
     for (const target of byProperty.values()) targets.push(target);
   }
   await Promise.all(targets.map((target) => processTarget(target)));
-}
+};
 
 /**
  * Schedules a refresh of all registered targets.
@@ -671,7 +727,7 @@ const scheduleRefresh = (): void => {
   requestAnimationFrame(() => {
     void refreshAll();
   });
-}
+};
 
 /**
  * Initializes the event listeners for theme changes.
@@ -694,17 +750,20 @@ const initializeListeners = (): void => {
     const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
     colorScheme.addEventListener?.("change", scheduleRefresh);
   }
-}
+};
 
 /**
  * Theme SVG colors in external SVG URLs found in `property` on `element`.
  *
  * Example: themeCssSvg(document.querySelector("h1")!, "background");
- * 
+ *
  * @param element The HTML element to theme
  * @param property The CSS property to theme
  */
-export const themeCssSvg = (element: HTMLElement, property: SvgThemeProperty): void => {
+export const themeCssSvg = (
+  element: HTMLElement,
+  property: SvgThemeProperty,
+): void => {
   initializeListeners();
 
   let byProperty = registeredTargets.get(element);
@@ -720,4 +779,4 @@ export const themeCssSvg = (element: HTMLElement, property: SvgThemeProperty): v
   }
 
   void processTarget(target);
-}
+};

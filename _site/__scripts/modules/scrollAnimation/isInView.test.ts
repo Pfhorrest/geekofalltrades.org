@@ -9,8 +9,14 @@ describe("isInView", () => {
     document.body.appendChild(element);
 
     // Default viewport
-    Object.defineProperty(window, "innerWidth", { value: 1000, configurable: true });
-    Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+    Object.defineProperty(window, "innerWidth", {
+      value: 1000,
+      configurable: true,
+    });
+    Object.defineProperty(window, "innerHeight", {
+      value: 800,
+      configurable: true,
+    });
   });
 
   it("returns true when element is fully in view", () => {
@@ -20,7 +26,7 @@ describe("isInView", () => {
         left: 100,
         bottom: 200,
         right: 200,
-      } as DOMRect);
+      }) as DOMRect;
 
     expect(isInView(element)).toBe(true);
   });
@@ -32,7 +38,7 @@ describe("isInView", () => {
         left: 100,
         bottom: 100,
         right: 200,
-      } as DOMRect);
+      }) as DOMRect;
 
     expect(isInView(element)).toBe(false);
   });
@@ -44,7 +50,7 @@ describe("isInView", () => {
         left: 100,
         bottom: 100,
         right: 200,
-      } as DOMRect);
+      }) as DOMRect;
 
     expect(isInView(element, true)).toBe(true);
   });
@@ -56,7 +62,7 @@ describe("isInView", () => {
         left: 100,
         bottom: 1000,
         right: 200,
-      } as DOMRect);
+      }) as DOMRect;
 
     expect(isInView(element, true)).toBe(false);
   });

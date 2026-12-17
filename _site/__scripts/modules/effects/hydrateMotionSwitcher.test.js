@@ -33,20 +33,26 @@ describe("hydrateMotionSwitcher", () => {
     });
     it("switches to less motion", () => {
         hydrateMotionSwitcher();
-        document.querySelector(".lessMotion").dispatchEvent(new MouseEvent("click"));
+        document
+            .querySelector(".lessMotion")
+            .dispatchEvent(new MouseEvent("click"));
         expect(document.documentElement.getAttribute("data-reduced-motion")).toBe("1");
         expect(setPreference).toHaveBeenCalledWith("reduced-motion", "1");
     });
     it("switches to more motion", () => {
         hydrateMotionSwitcher();
-        document.querySelector(".moreMotion").dispatchEvent(new MouseEvent("click"));
+        document
+            .querySelector(".moreMotion")
+            .dispatchEvent(new MouseEvent("click"));
         expect(document.documentElement.getAttribute("data-reduced-motion")).toBe("-1");
         expect(setPreference).toHaveBeenCalledWith("reduced-motion", "-1");
     });
     it("reverts to auto motion", () => {
         document.documentElement.setAttribute("data-reduced-motion", "1");
         hydrateMotionSwitcher();
-        document.querySelector(".autoMotion").dispatchEvent(new MouseEvent("click"));
+        document
+            .querySelector(".autoMotion")
+            .dispatchEvent(new MouseEvent("click"));
         expect(document.documentElement.hasAttribute("data-reduced-motion")).toBe(false);
         expect(deletePreference).toHaveBeenCalledWith("reduced-motion");
     });

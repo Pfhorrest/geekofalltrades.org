@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { hydrateToggleButtons, cleanupToggleListener } from "./hydrateToggleButtons";
+import {
+  hydrateToggleButtons,
+  cleanupToggleListener,
+} from "./hydrateToggleButtons";
 import { toggleToggleButtons } from "./toggleToggleButtons";
 import {
   expandSections,
@@ -106,7 +109,7 @@ describe("hydrateToggleButtons", () => {
     expect(collapseSections).toHaveBeenCalledTimes(1);
     expect(collapseSections).toHaveBeenCalledWith();
   });
-  
+
   it("toggles toggle buttons", () => {
     document.body.innerHTML = `
       <main>
@@ -134,5 +137,4 @@ describe("hydrateToggleButtons", () => {
 
     expect(toggleToggleButtons).toHaveBeenCalledTimes(2);
   });
-
 });

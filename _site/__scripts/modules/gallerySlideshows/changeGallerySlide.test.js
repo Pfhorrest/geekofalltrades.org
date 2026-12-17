@@ -126,21 +126,27 @@ describe("changeGallerySlide", () => {
         const img = item.querySelector("img");
         const decode = vi.fn().mockRejectedValue(new Error("decode failed"));
         Object.defineProperty(img, "decode", { configurable: true, value: decode });
-        yield changeGallerySlide(item, [{
+        yield changeGallerySlide(item, [
+            {
                 title: 'New <span class="maybe">title</span>',
                 description: "New description",
                 imgSrc: "2026/new-thumb.jpeg",
                 imgAlt: "A new bird",
                 fullImageSrc: "photos/2026/new image.jpeg",
                 coverTitle: "A & B",
-            }]);
+            },
+        ]);
         expect(img.getAttribute("src")).toBe("2026/new-thumb.jpeg");
         expect(img.alt).toBe("A new bird");
         expect(decode).toHaveBeenCalledOnce();
         expect(item.querySelector(".title").innerHTML).toBe('New <span class="maybe">title</span>');
         expect(item.querySelector(".description").innerHTML).toBe("New description");
         expect(item.querySelector("a.cover").getAttribute("href")).toBe("?display=photos/2026/new+image.jpeg&title=A+%26+B");
-        const fadedElements = [img, item.querySelector(".title"), item.querySelector(".description")];
+        const fadedElements = [
+            img,
+            item.querySelector(".title"),
+            item.querySelector(".description"),
+        ];
         for (const element of fadedElements) {
             expect(fadeOut).toHaveBeenCalledWith(element, 200, false);
             expect(fadeIn).toHaveBeenCalledWith(element, 200, false);
@@ -156,14 +162,16 @@ describe("changeGallerySlide", () => {
             configurable: true,
             value: vi.fn().mockResolvedValue(undefined),
         });
-        yield expect(changeGallerySlide(item, [{
+        yield expect(changeGallerySlide(item, [
+            {
                 title: "",
                 description: "",
                 imgSrc: "broken.jpeg",
                 imgAlt: "broken image",
                 fullImageSrc: "",
                 coverTitle: "",
-            }])).resolves.toBeUndefined();
+            },
+        ])).resolves.toBeUndefined();
         expect(img.getAttribute("src")).toBe("broken.jpeg");
         expect(fadeIn).toHaveBeenCalledWith(img, 200, false);
     }));
@@ -176,14 +184,16 @@ describe("changeGallerySlide", () => {
     }));
     it("returns when an item has no elements to fade", () => __awaiter(void 0, void 0, void 0, function* () {
         const item = createItemFixture('<div class="item"><p>Nothing to animate</p></div>');
-        yield changeGallerySlide(item, [{
+        yield changeGallerySlide(item, [
+            {
                 title: "Title",
                 description: "Description",
                 imgSrc: "image.jpeg",
                 imgAlt: "image",
                 fullImageSrc: "image.jpeg",
                 coverTitle: "Title",
-            }]);
+            },
+        ]);
         expect(fadeOut).not.toHaveBeenCalled();
         expect(delay).not.toHaveBeenCalled();
     }));
@@ -196,8 +206,22 @@ describe("changeGallerySlide", () => {
         });
         vi.spyOn(Math, "random").mockReturnValue(0);
         const entries = [
-            { title: "First", description: "", imgSrc: "first.jpeg", imgAlt: "first", fullImageSrc: "", coverTitle: "" },
-            { title: "Last", description: "", imgSrc: "last.jpeg", imgAlt: "last", fullImageSrc: "", coverTitle: "" },
+            {
+                title: "First",
+                description: "",
+                imgSrc: "first.jpeg",
+                imgAlt: "first",
+                fullImageSrc: "",
+                coverTitle: "",
+            },
+            {
+                title: "Last",
+                description: "",
+                imgSrc: "last.jpeg",
+                imgAlt: "last",
+                fullImageSrc: "",
+                coverTitle: "",
+            },
         ];
         yield changeGallerySlide(item, entries);
         expect(img.getAttribute("src")).toBe("first.jpeg");

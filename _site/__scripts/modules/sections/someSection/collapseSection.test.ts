@@ -1,4 +1,11 @@
-import { describe, it, expect, beforeEach, vi, type MockedFunction } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  vi,
+  type MockedFunction,
+} from "vitest";
 import { collapseSection } from "./collapseSection";
 
 // Mock dependencies
@@ -41,13 +48,7 @@ describe("collapseSection", () => {
 
     trigger = document.createElement("button");
 
-    section.append(
-      heading,
-      description,
-      content1,
-      content2,
-      trigger
-    );
+    section.append(heading, description, content1, content2, trigger);
 
     document.body.appendChild(section);
 
@@ -80,7 +81,6 @@ describe("collapseSection", () => {
   it("sets section min-height to its current height before collapsing", async () => {
     collapseSection(trigger);
     expect(section.style.minHeight).toBe("300px");
-
   });
 
   it("fades out non-heading, non-description children", async () => {

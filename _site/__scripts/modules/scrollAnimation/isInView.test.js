@@ -6,8 +6,14 @@ describe("isInView", () => {
         element = document.createElement("div");
         document.body.appendChild(element);
         // Default viewport
-        Object.defineProperty(window, "innerWidth", { value: 1000, configurable: true });
-        Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+        Object.defineProperty(window, "innerWidth", {
+            value: 1000,
+            configurable: true,
+        });
+        Object.defineProperty(window, "innerHeight", {
+            value: 800,
+            configurable: true,
+        });
     });
     it("returns true when element is fully in view", () => {
         element.getBoundingClientRect = () => ({

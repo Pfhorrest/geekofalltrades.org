@@ -60,14 +60,20 @@
         }
       }
     }
-    box-shadow: 2pt 2pt 2pt transparent, -2pt -2pt 2pt transparent,
-      1pt 1pt 0pt transparent inset, -1pt -1pt 0pt transparent inset,
+    box-shadow:
+      2pt 2pt 2pt transparent,
+      -2pt -2pt 2pt transparent,
+      1pt 1pt 0pt transparent inset,
+      -1pt -1pt 0pt transparent inset,
       0 0 0 1pt var(--gloss) inset;
     &:hover,
     &:focus,
     &:active {
-      box-shadow: 2pt 2pt 2pt var(--shade), -2pt -2pt 2pt var(--gloss),
-        1pt 1pt 0pt var(--gloss) inset, -1pt -1pt 0pt var(--shade) inset,
+      box-shadow:
+        2pt 2pt 2pt var(--shade),
+        -2pt -2pt 2pt var(--gloss),
+        1pt 1pt 0pt var(--gloss) inset,
+        -1pt -1pt 0pt var(--shade) inset,
         0 0 0 1pt transparent inset;
     }
 

@@ -6,17 +6,17 @@
 export const toggleToggleButtons = (): void => {
   // Get all sections
   const sections = Array.from(
-    document.querySelectorAll<HTMLElement>("section.toggleable")
+    document.querySelectorAll<HTMLElement>("section.toggleable"),
   );
 
   // Check if any sections are collapsed
   const anyCollapsed = sections.some((el) =>
-    el.classList.contains("collapsed")
+    el.classList.contains("collapsed"),
   );
 
   // Check if any sections are not collapsed
   const anyUncollapsed = sections.some(
-    (el) => !el.classList.contains("collapsed")
+    (el) => !el.classList.contains("collapsed"),
   );
 
   // If any are collapsed, enable 'expand all' buttons
@@ -25,7 +25,7 @@ export const toggleToggleButtons = (): void => {
     .forEach((el) =>
       anyCollapsed
         ? el.classList.remove("disabled")
-        : el.classList.add("disabled")
+        : el.classList.add("disabled"),
     );
   // console.log(".expandAll", anyCollapsed ? "enabled" : "disabled");
 
@@ -35,7 +35,7 @@ export const toggleToggleButtons = (): void => {
     .forEach((el) =>
       anyUncollapsed
         ? el.classList.remove("disabled")
-        : el.classList.add("disabled")
+        : el.classList.add("disabled"),
     );
   // console.log(".collapseAll", anyUncollapsed ? "enabled" : "disabled");
 
@@ -52,7 +52,7 @@ export const toggleToggleButtons = (): void => {
         // If any collapsed section contains the anchor
         sections.some(
           (section) =>
-            section.classList.contains("collapsed") && section.contains(anchor)
+            section.classList.contains("collapsed") && section.contains(anchor),
         ) ||
         // or any uncollapsed section does not contain the anchor
         sections.some(
@@ -60,7 +60,7 @@ export const toggleToggleButtons = (): void => {
             !(
               section.classList.contains("collapsed") ||
               section.contains(anchor)
-            )
+            ),
         )
       ) {
         // Enable the button

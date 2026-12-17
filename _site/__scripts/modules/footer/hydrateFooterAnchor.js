@@ -25,7 +25,8 @@ export const hydrateFooterAnchor = () => __awaiter(void 0, void 0, void 0, funct
                 "<span class='text'>Control</span>" +
                 "<span class='decor'></span>" +
                 "<span class='text'>Contrib</span>";
-        anchor.title = "Scroll to footer for contact information, site controls, and contribution options";
+        anchor.title =
+            "Scroll to footer for contact information, site controls, and contribution options";
         // To keep scrolling until we really reach the bottom
         const checkAndScroll = () => {
             if (!(Math.abs(

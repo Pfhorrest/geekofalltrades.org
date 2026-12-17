@@ -31,7 +31,7 @@ describe("hydrateColorSwitcher", () => {
     document.querySelector(".darkMode")!.dispatchEvent(new MouseEvent("click"));
 
     expect(document.documentElement.getAttribute("data-color-scheme")).toBe(
-      "dark"
+      "dark",
     );
     expect(setPreference).toHaveBeenCalledWith("color-scheme", "dark");
   });
@@ -43,7 +43,7 @@ describe("hydrateColorSwitcher", () => {
     document.querySelector(".autoMode")!.dispatchEvent(new MouseEvent("click"));
 
     expect(document.documentElement.hasAttribute("data-color-scheme")).toBe(
-      false
+      false,
     );
     expect(deletePreference).toHaveBeenCalledWith("color-scheme");
   });

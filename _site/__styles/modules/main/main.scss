@@ -84,7 +84,9 @@
     * {
       --dur: 0.01s;
       @include optional-motion() {
-        transition: all var(--dur), opacity var(--dur) linear,
+        transition:
+          all var(--dur),
+          opacity var(--dur) linear,
           transform var(--dur) cubic-bezier(0, 2, 0.5, 0.75)
             calc(var(--delA) + var(--delB));
         --dur: 0.25s; // Transition duration

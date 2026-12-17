@@ -16,19 +16,19 @@ const balanceGridRows = (container: HTMLElement): void => {
   // Get computed row count
   const containerComputedStyle = getComputedStyle(container);
   const containerRows = containerComputedStyle.gridTemplateRows;
-    const getGridRowSpan = (element: HTMLElement) => {
-      const style = window.getComputedStyle(element);
-      const row = style.getPropertyValue("grid-row");
-      const rowStart = style.getPropertyValue("grid-row-start");
-      const rowEnd = style.getPropertyValue("grid-row-end");
-      if (row.startsWith("span")) {
-        return parseInt(rowStart.replace("span", "").trim(), 10);
-      }
-      if (!isNaN(parseInt(rowEnd, 10)) && !isNaN(parseInt(rowStart, 10))) {
-        return Math.abs(parseInt(rowEnd, 10) - parseInt(rowStart, 10));
-      }
-      return 1;
-    };
+  const getGridRowSpan = (element: HTMLElement) => {
+    const style = window.getComputedStyle(element);
+    const row = style.getPropertyValue("grid-row");
+    const rowStart = style.getPropertyValue("grid-row-start");
+    const rowEnd = style.getPropertyValue("grid-row-end");
+    if (row.startsWith("span")) {
+      return parseInt(rowStart.replace("span", "").trim(), 10);
+    }
+    if (!isNaN(parseInt(rowEnd, 10)) && !isNaN(parseInt(rowStart, 10))) {
+      return Math.abs(parseInt(rowEnd, 10) - parseInt(rowStart, 10));
+    }
+    return 1;
+  };
   const tallestItem = items.sort((a, b) => {
     return getGridRowSpan(a) - getGridRowSpan(b);
   })[0];
@@ -47,7 +47,9 @@ const balanceGridRows = (container: HTMLElement): void => {
 
   // Set grid-template-columns to enforce distribution
   container.style.gridTemplateColumns = `repeat(${colCount}, 1fr)`;
-  console.log(`New grid template columns: ${container.style.gridTemplateColumns}`);
+  console.log(
+    `New grid template columns: ${container.style.gridTemplateColumns}`,
+  );
 
   // Approximately center the last row
   const remainder = items.length % colCount;

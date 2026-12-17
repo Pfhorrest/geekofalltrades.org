@@ -1,4 +1,11 @@
-import { describe, it, expect, beforeEach, vi, type MockedFunction } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  vi,
+  type MockedFunction,
+} from "vitest";
 import { enableFlexBalancing } from "./flexBalance";
 
 describe("enableFlexBalancing", () => {
@@ -32,7 +39,7 @@ describe("enableFlexBalancing", () => {
       });
     });
 
-    const g = (globalThis as any);
+    const g = globalThis as any;
     g.resizeSpy = vi.fn();
     g.mutationSpy = vi.fn();
 
@@ -42,7 +49,7 @@ describe("enableFlexBalancing", () => {
 
     g.ResizeObserver = vi.fn(function (
       this: ObserverInstance,
-      cb: ResizeObserverCallback
+      cb: ResizeObserverCallback,
     ) {
       g.resizeSpy();
       this.observe = vi.fn();
@@ -50,7 +57,7 @@ describe("enableFlexBalancing", () => {
 
     g.MutationObserver = vi.fn(function (
       this: ObserverInstance,
-      cb: MutationCallback
+      cb: MutationCallback,
     ) {
       g.mutationSpy();
       this.observe = vi.fn();
@@ -97,8 +104,14 @@ describe("enableFlexBalancing", () => {
     enableFlexBalancing(".balanced-flex");
 
     expect((globalThis as any).resizeSpy).toHaveBeenCalledOnce();
-    expect((ResizeObserver as MockedFunction<typeof ResizeObserver>).mock.instances[0].observe).toHaveBeenCalled();
+    expect(
+      (ResizeObserver as MockedFunction<typeof ResizeObserver>).mock
+        .instances[0].observe,
+    ).toHaveBeenCalled();
     expect((globalThis as any).mutationSpy).toHaveBeenCalledOnce();
-    expect((MutationObserver as MockedFunction<typeof MutationObserver>).mock.instances[0].observe).toHaveBeenCalled();
+    expect(
+      (MutationObserver as MockedFunction<typeof MutationObserver>).mock
+        .instances[0].observe,
+    ).toHaveBeenCalled();
   });
 });

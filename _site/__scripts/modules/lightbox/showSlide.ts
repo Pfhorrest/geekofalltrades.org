@@ -63,7 +63,7 @@ export const showSlide = (index: number): void => {
   // console.log("imageElement:", imageElement);
   // Get the src URL from the slide's href attribute
   const srcUrl = new URL(
-    location.href.split("#")[0] + slide.getAttribute("href") || ""
+    location.href.split("#")[0] + slide.getAttribute("href") || "",
   ).searchParams.get("display");
   // Handle the case where there is no src URL
   if (!srcUrl) {

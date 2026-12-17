@@ -37,5 +37,5 @@ export const offScreenObserver = new IntersectionObserver(
         }
       }
     });
-  }
+  },
 );

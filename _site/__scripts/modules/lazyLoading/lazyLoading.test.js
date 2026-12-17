@@ -110,10 +110,22 @@ describe("lazy loading test suite", () => {
     it("does not restore or unobserve an element while it is not intersecting", () => {
         const img = document.createElement("img");
         img.src = "deferred.jpg";
-        img.getBoundingClientRect = () => ({ top: 2000, bottom: 2100, left: 0, right: 100, width: 100, height: 100 });
+        img.getBoundingClientRect = () => ({
+            top: 2000,
+            bottom: 2100,
+            left: 0,
+            right: 100,
+            width: 100,
+            height: 100,
+        });
         document.body.appendChild(img);
         initLazyLoading();
-        observerCallback([{ target: img, isIntersecting: false }], {});
+        observerCallback([
+            {
+                target: img,
+                isIntersecting: false,
+            },
+        ], {});
         expect(img.src).toBe(PLACEHOLDER);
         expect(img.dataset.src).toContain("deferred.jpg");
         expect(unobservedElements).not.toContain(img);
@@ -123,12 +135,24 @@ describe("lazy loading test suite", () => {
         const img = document.createElement("img");
         img.src = "image.jpg";
         img.srcset = "small.jpg 1x, large.jpg 2x";
-        img.getBoundingClientRect = () => ({ top: 2000, bottom: 2100, left: 0, right: 100, width: 100, height: 100 });
+        img.getBoundingClientRect = () => ({
+            top: 2000,
+            bottom: 2100,
+            left: 0,
+            right: 100,
+            width: 100,
+            height: 100,
+        });
         document.body.appendChild(img);
         initLazyLoading();
         expect(img.getAttribute("srcset")).toBeNull();
         expect(img.dataset.srcset).toBe("small.jpg 1x, large.jpg 2x");
-        observerCallback([{ target: img, isIntersecting: true }], {});
+        observerCallback([
+            {
+                target: img,
+                isIntersecting: true,
+            },
+        ], {});
         expect(img.getAttribute("srcset")).toBe("small.jpg 1x, large.jpg 2x");
         expect(img.dataset.srcset).toBeUndefined();
         expect(unobservedElements).toContain(img);
@@ -138,12 +162,24 @@ describe("lazy loading test suite", () => {
         const source = document.createElement("source");
         source.srcset = "standalone.webp";
         picture.appendChild(source);
-        picture.getBoundingClientRect = () => ({ top: 2000, bottom: 2100, left: 0, right: 100, width: 100, height: 100 });
+        picture.getBoundingClientRect = () => ({
+            top: 2000,
+            bottom: 2100,
+            left: 0,
+            right: 100,
+            width: 100,
+            height: 100,
+        });
         document.body.appendChild(picture);
         initLazyLoading();
         expect(source.getAttribute("srcset")).toBeNull();
         expect(source.dataset.srcset).toBe("standalone.webp");
-        observerCallback([{ target: picture, isIntersecting: true }], {});
+        observerCallback([
+            {
+                target: picture,
+                isIntersecting: true,
+            },
+        ], {});
         expect(source.srcset).toBe("standalone.webp");
         expect(source.dataset.srcset).toBeUndefined();
         expect(unobservedElements).toContain(picture);

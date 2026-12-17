@@ -16,7 +16,8 @@ export const incrementSlide = async (stepCount: number): Promise<void> => {
   const lightbox = document.querySelector<HTMLElement>("#lightbox");
   lightbox?.classList.remove("loaded");
 
-  const lightboxImage = document.querySelector<HTMLImageElement>("#lightboxImage");
+  const lightboxImage =
+    document.querySelector<HTMLImageElement>("#lightboxImage");
   if (lightboxImage) {
     // Fade out the image
     await fadeOut(lightboxImage, slideDuration());
@@ -30,7 +31,7 @@ export const incrementSlide = async (stepCount: number): Promise<void> => {
     // Wait for the new image to load and decode
     await Promise.all([
       delayForEvent(lightboxImage, "load"),
-      lightboxImage.decode().catch(() => {})    
+      lightboxImage.decode().catch(() => {}),
     ]);
 
     // Fade in the new image

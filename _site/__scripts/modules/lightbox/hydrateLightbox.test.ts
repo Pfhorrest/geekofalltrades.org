@@ -24,8 +24,8 @@ vi.stubGlobal(
           <button class="close"></button>
         </div>
       `),
-    })
-  )
+    }),
+  ),
 );
 
 function flushPromises() {

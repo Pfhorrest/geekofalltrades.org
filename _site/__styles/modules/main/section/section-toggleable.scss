@@ -46,7 +46,9 @@
         &::after {
           @include optional-motion() {
             --dur: 1s;
-            transition: all var(--dur), opacity var(--dur) var(--dur);
+            transition:
+              all var(--dur),
+              opacity var(--dur) var(--dur);
           }
         }
 

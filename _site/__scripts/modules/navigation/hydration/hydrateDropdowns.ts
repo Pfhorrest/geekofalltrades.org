@@ -84,12 +84,10 @@ export const hydrateDropdowns = (): void => {
 
   // Listen for clicks outside of a dropdown
   document.body.addEventListener("click", async (e: MouseEvent) => {
-    if (
-      !(
-        e.target instanceof HTMLElement &&
-        e.target.classList.contains("submenu-toggle")
-      )
-    ) {
+    if (!(
+      e.target instanceof HTMLElement &&
+      e.target.classList.contains("submenu-toggle")
+    )) {
       // Close all dropdowns if so
       // console.log("click outside of a dropdown, closing all");
       await closeDropdowns();

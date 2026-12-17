@@ -3,12 +3,12 @@
  *
  * @param {Element} element - The element to check visibility for.
  * @param {boolean} [partiallyVisible=false] - If true, the element is considered visible even if only part of it is visible.
- * 
+ *
  * @returns {boolean} True if the element is visible, false otherwise.
  */
 export const isInView = (
   element: Element,
-  partiallyVisible = false
+  partiallyVisible = false,
 ): boolean => {
   const { bottom, right, top, left } = element.getBoundingClientRect();
   const { innerHeight, innerWidth } = window;

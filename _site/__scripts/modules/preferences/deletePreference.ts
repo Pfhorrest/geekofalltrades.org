@@ -1,4 +1,3 @@
-
 /**
  * Deletes a preference from localStorage with the given name.
  *

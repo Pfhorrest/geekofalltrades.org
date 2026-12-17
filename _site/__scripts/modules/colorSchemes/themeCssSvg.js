@@ -54,13 +54,13 @@ const isLiteralColor = (value) => {
  * @param value The string to convert.
  *
  * @returns The slugified string.
-*/
+ */
 const slug = (value) => {
-    return value
+    return (value
         .toLowerCase()
         .replace(/[^a-z0-9_-]+/g, "-")
         .replace(/-+/g, "-")
-        .replace(/^-|-$/g, "") || "unnamed";
+        .replace(/^-|-$/g, "") || "unnamed");
 };
 /**
  * Creates a CSS variable name for the given element and property.
@@ -100,7 +100,9 @@ const recordDefault = (defaults, priorities, variable, value, priority) => {
  * @returns An array of all matches
  */
 const findMatches = (value, pattern) => {
-    const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
+    const flags = pattern.flags.includes("g")
+        ? pattern.flags
+        : `${pattern.flags}g`;
     const globalPattern = new RegExp(pattern.source, flags);
     const matches = [];
     let match;
@@ -482,7 +484,8 @@ const resolveTemplate = (template, element) => {
     return template.source.replace(/var\(\s*(--[a-z0-9_-]+)\s*\)/gi, (whole, variable) => {
         if (!template.defaults.has(variable))
             return whole;
-        return computed.getPropertyValue(variable).trim() || template.defaults.get(variable);
+        return (computed.getPropertyValue(variable).trim() ||
+            template.defaults.get(variable));
     });
 };
 /**

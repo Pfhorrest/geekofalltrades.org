@@ -46,7 +46,9 @@ describe("slideUp", () => {
   it("sets display to none after transition", async () => {
     slideUp(el, 300);
 
-    el.dispatchEvent(new TransitionEvent("transitionend", {propertyName: "height"}));
+    el.dispatchEvent(
+      new TransitionEvent("transitionend", { propertyName: "height" }),
+    );
 
     await Promise.resolve();
 

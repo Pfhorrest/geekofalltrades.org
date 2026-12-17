@@ -52,8 +52,8 @@ export const fadeIn = (element_1, ...args_1) => __awaiter(void 0, [element_1, ..
     yield delayForEvent(element, "transitionend", (e) => e.propertyName === "opacity");
     // Remove inline transition and opacity properties,
     // unless inherent opacity is 0, in which case keep inline opacity
-    element.style.transition = 'none';
-    element.style.removeProperty('opacity');
+    element.style.transition = "none";
+    element.style.removeProperty("opacity");
     if (getComputedStyle(element).opacity == "0") {
         element.style.opacity = `${initialOpacity}`;
     }

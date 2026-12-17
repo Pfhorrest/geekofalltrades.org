@@ -24,7 +24,7 @@ export function delayForEvent<K extends keyof HTMLElementEventMap>(
   element: HTMLElement,
   eventName: K,
   condition?: (theEvent: HTMLElementEventMap[K]) => boolean,
-  timeout?: number
+  timeout?: number,
 ): Promise<void> {
   // console.log(`Waiting for ${eventName} event on`, element);
   return new Promise((resolve) => {
@@ -44,7 +44,7 @@ export function delayForEvent<K extends keyof HTMLElementEventMap>(
         element.removeEventListener(eventName, handler as EventListener);
         resolve();
       },
-      timeout || 2*getDuration(element)
+      timeout || 2 * getDuration(element),
     );
   });
 }

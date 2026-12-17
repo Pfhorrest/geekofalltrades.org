@@ -39,10 +39,10 @@ describe("toggleToggleButtons", () => {
       toggleToggleButtons();
 
       expect(
-        document.querySelector(".expandAll")?.classList.contains("disabled")
+        document.querySelector(".expandAll")?.classList.contains("disabled"),
       ).toBe(false);
       expect(
-        document.querySelector(".collapseAll")?.classList.contains("disabled")
+        document.querySelector(".collapseAll")?.classList.contains("disabled"),
       ).toBe(false);
     });
 
@@ -53,10 +53,10 @@ describe("toggleToggleButtons", () => {
       toggleToggleButtons();
 
       expect(
-        document.querySelector(".expandAll")?.classList.contains("disabled")
+        document.querySelector(".expandAll")?.classList.contains("disabled"),
       ).toBe(true);
       expect(
-        document.querySelector(".collapseAll")?.classList.contains("disabled")
+        document.querySelector(".collapseAll")?.classList.contains("disabled"),
       ).toBe(false);
     });
 
@@ -67,10 +67,10 @@ describe("toggleToggleButtons", () => {
       toggleToggleButtons();
 
       expect(
-        document.querySelector(".expandAll")?.classList.contains("disabled")
+        document.querySelector(".expandAll")?.classList.contains("disabled"),
       ).toBe(false);
       expect(
-        document.querySelector(".collapseAll")?.classList.contains("disabled")
+        document.querySelector(".collapseAll")?.classList.contains("disabled"),
       ).toBe(true);
     });
 
@@ -80,10 +80,10 @@ describe("toggleToggleButtons", () => {
       toggleToggleButtons();
 
       expect(
-        document.querySelector(".expandAll")?.classList.contains("disabled")
+        document.querySelector(".expandAll")?.classList.contains("disabled"),
       ).toBe(true);
       expect(
-        document.querySelector(".collapseAll")?.classList.contains("disabled")
+        document.querySelector(".collapseAll")?.classList.contains("disabled"),
       ).toBe(true);
     });
   });
@@ -95,7 +95,8 @@ describe("toggleToggleButtons", () => {
 
       toggleToggleButtons();
 
-      const anchorTarget = document.querySelector<HTMLElement>(".anchorTarget")!;
+      const anchorTarget =
+        document.querySelector<HTMLElement>(".anchorTarget")!;
       expect(anchorTarget.classList.contains("disabled")).toBe(true);
       expect(anchorTarget.textContent).toBe("\u00A0");
     });
@@ -114,7 +115,8 @@ describe("toggleToggleButtons", () => {
 
       toggleToggleButtons();
 
-      const anchorTarget = document.querySelector<HTMLElement>(".anchorTarget")!;
+      const anchorTarget =
+        document.querySelector<HTMLElement>(".anchorTarget")!;
       expect(anchorTarget.classList.contains("disabled")).toBe(false);
       expect(anchorTarget.textContent).toBe("Target Heading");
     });
@@ -135,7 +137,8 @@ describe("toggleToggleButtons", () => {
 
       toggleToggleButtons();
 
-      const anchorTarget = document.querySelector<HTMLElement>(".anchorTarget")!;
+      const anchorTarget =
+        document.querySelector<HTMLElement>(".anchorTarget")!;
       expect(anchorTarget.classList.contains("disabled")).toBe(true);
       expect(anchorTarget.textContent).toBe("Visible Heading");
     });
@@ -152,7 +155,8 @@ describe("toggleToggleButtons", () => {
 
       toggleToggleButtons();
 
-      const anchorTarget = document.querySelector<HTMLElement>(".anchorTarget")!;
+      const anchorTarget =
+        document.querySelector<HTMLElement>(".anchorTarget")!;
       expect(anchorTarget.classList.contains("disabled")).toBe(true);
       expect(anchorTarget.textContent).toBe("Already Visible");
     });
@@ -165,7 +169,8 @@ describe("toggleToggleButtons", () => {
 
       toggleToggleButtons();
 
-      const anchorTarget = document.querySelector<HTMLElement>(".anchorTarget")!;
+      const anchorTarget =
+        document.querySelector<HTMLElement>(".anchorTarget")!;
       expect(anchorTarget.classList.contains("disabled")).toBe(true);
       expect(anchorTarget.textContent).toBe("\u00A0");
     });

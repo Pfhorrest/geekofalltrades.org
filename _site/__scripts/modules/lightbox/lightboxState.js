@@ -6,7 +6,7 @@
  */
 export const slides = (() => {
     let v;
-    return (n) => (n && n.length > 0 ? (v = n) : v);
+    return (n) => n && n.length > 0 ? (v = n) : v;
 })();
 export const slideIndex = (() => {
     let v = 0;

@@ -5,7 +5,7 @@ import { showSlide } from "./showSlide";
  * Sets the slide index and shows the slide at that index.
  *
  * @param {number} newIndex - The index of the slide to show.
- * 
+ *
  * @returns {void}
  */
 export const setSlide = (newIndex: number): void => {
@@ -25,8 +25,8 @@ export const setSlide = (newIndex: number): void => {
     // Call the showSlide function to show the slide at the index
     // console.log("Calling showSlide with index:", newIndex);
     showSlide(newIndex);
-  // } else {
-  //   console.error("Could not find lightboxImage");
+    // } else {
+    //   console.error("Could not find lightboxImage");
   }
 
   console.groupEnd();

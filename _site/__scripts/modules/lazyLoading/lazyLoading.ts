@@ -105,7 +105,7 @@ export const initLazyLoading = () => {
     },
     {
       rootMargin: "100px",
-    }
+    },
   );
 
   lazyElements.forEach((el) => observer.observe(el));
