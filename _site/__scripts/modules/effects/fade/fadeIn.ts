@@ -56,6 +56,16 @@ export const fadeIn = async (
     "transitionend",
     (e) => e.propertyName === "opacity",
   );
+
+  // Remove inline transition and opacity properties,
+  // unless inherent opacity is 0, in which case keep inline opacity
+  element.style.transition = 'none';
+  element.style.removeProperty('opacity');
+  if (getComputedStyle(element).opacity == "0") {
+    element.style.opacity = `${initialOpacity}`;
+  }
+  element.style.removeProperty("transition");
+
   // console.log(`fadeIn completed for element`, element);
   // console.groupEnd();
 
