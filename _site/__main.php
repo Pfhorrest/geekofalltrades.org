@@ -53,19 +53,25 @@
 	<div class="gallery">
 		<div class="item">
 			<p class="title">Web Development</p>
-			<img src="/web/_media/images/goat-thumb.jpg" alt="" />
+			<picture>
+				<img src="/web/_media/images/goat-thumb.jpg" alt="" />
+			</picture>
 			<p class="description">Examples of my work in web development &amp; design.</p>
 			<a class="cover" href="web">View web development portfolio</a>
 		</div>
 		<div class="item">
 			<p class="title">Graphic Design</p>
-			<img src="/graphics/logos/_media/images/forrest-logo-thumb.png" alt="" />
+			<picture>
+				<img src="/graphics/logos/_media/images/forrest-logo-thumb.png" alt="" />
+			</picture>
 			<p class="description">Examples of my work in various subfields of graphic design.</p>
 			<a class="cover" href="graphics">View graphic design portfolio</a>
 		</div>
 		<div class="item">
 			<p class="title">Photography</p>
-			<img src="/photos/2026/10/29/IMG_4795-thumb.jpeg" alt="" />
+			<picture>
+				<img src="/photos/2026/10/29/IMG_4795-thumb.jpeg" alt="" />
+			</picture>
 			<p class="description">Examples of my photography, mostly of nature subjects.</p>
 			<a class="cover" href="photos">View photography portfolio</a>
 		</div>
@@ -229,7 +235,7 @@
 					even with JavaScript completely disabled, unlike many modern
 					SPAs (which again helps automatically ensure searchability and
 					accessibility); but it has tons of subtle progressive enhancements to the UX
-					for those who (like most users) do have Javascript enabled.
+					for those who (like most users) do have JavaScript enabled.
 				</li>
 				<li>
 					And all of that is written almost entirely in vanilla modern ES6
@@ -242,5 +248,5 @@
 			</ul>
 		</li>
 	</ul>
-	<p>More about this site can be found in its <a href="README.md" rel="external">README.md</a>.</p>
+	<p>More about this site can be found in its <a href="https://github.com/Pfhorrest/geekofalltrades.org/blob/main/README.md" rel="external">README.md</a>.</p>
 </section>
