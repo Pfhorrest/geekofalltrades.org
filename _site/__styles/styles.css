@@ -2806,12 +2806,21 @@ footer #footerAnchor .decor::after {
   html:not([data-color-scheme]) .color-scheme-switcher a.lightMode {
     opacity: 0.75;
   }
+  html[data-color-scheme=dark] .color-scheme-switcher a.lightMode {
+    outline: none;
+    opacity: 0.75;
+  }
 }
 .color-scheme-switcher a.lightMode[data-color-scheme=light], html[data-color-scheme=light] .color-scheme-switcher a.lightMode {
   outline: 1px solid var(--black);
   opacity: 1;
 }
 html:not([data-color-scheme]) .color-scheme-switcher a.lightMode[data-color-scheme=light], html:not([data-color-scheme]) html[data-color-scheme=light] .color-scheme-switcher a.lightMode {
+  opacity: 0.75;
+}
+
+html[data-color-scheme=dark] .color-scheme-switcher a.lightMode[data-color-scheme=light], html[data-color-scheme=dark] html[data-color-scheme=light] .color-scheme-switcher a.lightMode {
+  outline: none;
   opacity: 0.75;
 }
 
@@ -2834,6 +2843,11 @@ html:not([data-color-scheme]) .color-scheme-switcher a.autoMode {
   opacity: 1;
 }
 html:not([data-color-scheme]) .color-scheme-switcher a.darkMode[data-color-scheme=dark], html:not([data-color-scheme]) html[data-color-scheme=dark] .color-scheme-switcher a.darkMode {
+  opacity: 0.75;
+}
+
+html[data-color-scheme=light] .color-scheme-switcher a.darkMode {
+  outline: none;
   opacity: 0.75;
 }
 
