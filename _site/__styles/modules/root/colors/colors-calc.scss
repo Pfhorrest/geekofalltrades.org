@@ -16,6 +16,7 @@
   @include colors-config;
 
   // Hue
+  --hm: calc(var(--hd) + var(--ho)); // Main hue
   --hc: calc(var(--hm) + var(--hs)); // Cooler hue
   --hw: calc(var(--hm) - var(--hs)); // Warmer hue
 
