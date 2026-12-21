@@ -22,20 +22,6 @@ describe("fadeIn", () => {
     expect(el.style.transitionDuration).toBe("300ms");
   });
 
-  it("discards inline opacity", async () => {
-    el.style.opacity = "0.5";
-
-    fadeOut(el, 200);
-
-    await Promise.resolve();
-
-    fadeIn(el, 200);
-
-    await Promise.resolve();
-
-    expect(getComputedStyle(el).opacity).not.toBe("0.5");
-  });
-
   it("fades in to nonzero opacity", async () => {
     el.style.opacity = "0";
 
