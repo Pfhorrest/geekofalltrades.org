@@ -60,6 +60,7 @@
 :root {
   --ho-natural-theme: 0deg;
   --hs-natural-theme: 60deg;
+  --sm-natural-theme: 50%;
 }
 :root[data-theme^=natural] {
   --ho: var(--ho-natural-theme);
@@ -68,6 +69,7 @@
 :root {
   --ho-warmer-theme: -75deg;
   --hs-warmer-theme: 15deg;
+  --sm-warmer-theme: 50%;
 }
 :root[data-theme^=warmer] {
   --ho: var(--ho-warmer-theme);
@@ -76,6 +78,7 @@
 :root {
   --ho-cooler-theme: 75deg;
   --hs-cooler-theme: 15deg;
+  --sm-cooler-theme: 50%;
 }
 :root[data-theme^=cooler] {
   --ho: var(--ho-cooler-theme);
@@ -84,6 +87,7 @@
 :root {
   --ho-alien-theme: 180deg;
   --hs-alien-theme: -60deg;
+  --sm-alien-theme: 50%;
 }
 :root[data-theme^=alien] {
   --ho: var(--ho-alien-theme);
@@ -95,7 +99,7 @@
 :root[data-theme^=grays] {
   --ho: var(--ho-natural-theme);
   --hs: var(--hs-natural-theme);
-  --sm: var(--sm-grays-theme);
+  --sm: var(--sm-grays-theme) !important;
 }
 :root[data-theme^=grays] hr {
   filter: grayscale(1) drop-shadow(0 2pt 1pt var(--shade));
@@ -276,39 +280,36 @@
 }
 :root {
   /* Colors variables for header and footer */
-  --skyHue3: calc(var(--hm) - 2 * var(--hs));
-  --skyHue2: calc(var(--hm) - 1.5 * var(--hs));
-  --skyHue1: calc(var(--hm) - 1 * var(--hs));
-  --seaHue1: calc(var(--hm) + 1 * var(--hs));
-  --seaHue2: calc(var(--hm) + 1.5 * var(--hs));
-  --seaHue3: calc(var(--hm) + 2 * var(--hs));
+  --skyHue3: 0;
+  --skyHue2: 30;
+  --skyHue1: 60;
+  --seaHue1: 180;
+  --seaHue2: 210;
+  --seaHue3: 240;
 }
 :root[data-theme^=warmer] {
-  --sshCenter: calc(var(--hm) - var(--hs));
-  --skyHue3: calc(var(--sshCenter) + 0 * var(--hs));
-  --skyHue2: calc(var(--sshCenter) + 1 * var(--hs));
-  --skyHue1: calc(var(--sshCenter) + 2 * var(--hs));
-  --seaHue1: calc(var(--sshCenter) - 0 * var(--hs));
-  --seaHue2: calc(var(--sshCenter) - 1 * var(--hs));
-  --seaHue3: calc(var(--sshCenter) - 2 * var(--hs));
+  --skyHue3: 30;
+  --skyHue2: 45;
+  --skyHue1: 60;
+  --seaHue1: 30;
+  --seaHue2: 15;
+  --seaHue3: 0;
 }
 :root[data-theme^=cooler] {
-  --sshCenter: calc(var(--hm) + var(--hs));
-  --skyHue3: calc(var(--sshCenter) - 0 * var(--hs));
-  --skyHue2: calc(var(--sshCenter) - 1 * var(--hs));
-  --skyHue1: calc(var(--sshCenter) - 2 * var(--hs));
-  --seaHue1: calc(var(--sshCenter) + 0 * var(--hs));
-  --seaHue2: calc(var(--sshCenter) + 1 * var(--hs));
-  --seaHue3: calc(var(--sshCenter) + 2 * var(--hs));
+  --skyHue3: 210;
+  --skyHue2: 195;
+  --skyHue1: 180;
+  --seaHue1: 210;
+  --seaHue2: 225;
+  --seaHue3: 240;
 }
 :root[data-theme^=alien] {
-  --sshCenter: calc(var(--hm));
-  --skyHue3: calc(var(--sshCenter) - 1 * var(--hs));
-  --skyHue2: calc(var(--sshCenter) - 0.5 * var(--hs));
-  --skyHue1: calc(var(--sshCenter) - 0.25 * var(--hs));
-  --seaHue1: calc(var(--sshCenter) + 0.25 * var(--hs));
-  --seaHue2: calc(var(--sshCenter) + 0.5 * var(--hs));
-  --seaHue3: calc(var(--sshCenter) + 1 * var(--hs));
+  --skyHue3: 0;
+  --skyHue2: 330;
+  --skyHue1: 315;
+  --seaHue1: 285;
+  --seaHue2: 270;
+  --seaHue3: 240;
 }
 @media (prefers-color-scheme: light) {
   :root {

@@ -53,6 +53,7 @@
   }
   --ho-natural-theme: 0deg; // Hue offset for natural theme
   --hs-natural-theme: 60deg; // Hue separation for natural theme
+  --sm-natural-theme: 50%; // Main saturation for natural theme
   &[data-theme^="natural"] {
     // Hue
     --ho: var(--ho-natural-theme); // Hue offset
@@ -61,6 +62,7 @@
 
   --ho-warmer-theme: -75deg; // Hue offset for warmer theme
   --hs-warmer-theme: 15deg; // Hue separation for warmer theme
+  --sm-warmer-theme: 50%; // Main saturation for warmer theme
   &[data-theme^="warmer"] {
     // Hue
     --ho: var(--ho-warmer-theme); // Hue offset
@@ -69,6 +71,7 @@
 
   --ho-cooler-theme: 75deg; // Hue offset for cooler theme
   --hs-cooler-theme: 15deg; // Hue separation for cooler theme
+  --sm-cooler-theme: 50%; // Main saturation for cooler theme
   &[data-theme^="cooler"] {
     // Hue
     --ho: var(--ho-cooler-theme); // Hue offset
@@ -77,6 +80,7 @@
 
   --ho-alien-theme: 180deg; // Hue offset for alien theme
   --hs-alien-theme: -60deg; // Hue separation for alien theme
+  --sm-alien-theme: 50%; // Main saturation for alien theme
   &[data-theme^="alien"] {
     // Hue
     --ho: var(--ho-alien-theme); // Hue offset
@@ -90,7 +94,7 @@
     --hs: var(--hs-natural-theme); // Hue separation
 
     // Saturation
-    --sm: var(--sm-grays-theme);
+    --sm: var(--sm-grays-theme) !important; // Main saturation
     hr {
       filter: grayscale(1) drop-shadow(0 2pt 1pt var(--shade));
     }
