@@ -1,106 +1,552 @@
 const MINUTES_PER_DAY = 24 * 60;
-const GRAY_WINDOW = 24;
+const TRANSITION_HALF_WINDOW = 24;
+const TRANSITION_LENGTH = TRANSITION_HALF_WINDOW * 2;
 
-// Times at which the automatic theme changes.
-const TRANSITIONS = [
-  0, // Midnight
-  3 * 60 + 12, // 3:12 AM
-  9 * 60 - 12, // 8:48 AM
-  12 * 60, // Noon
-  15 * 60 + 12, // 3:12 PM
-  21 * 60 - 12, // 8:48 PM
+export type ThemeName = "grays" | "cooler" | "natural" | "warmer" | "alien";
+
+type BaseTheme = Exclude<ThemeName, "grays">;
+
+interface ThemeTransition {
+  at: number;
+  from: BaseTheme;
+  to: BaseTheme;
+}
+
+export interface ThemeTimeState {
+  theme: ThemeName;
+  from: BaseTheme;
+  to: BaseTheme;
+  progress: number;
+}
+
+// The midpoint and direction of each existing gray transition window.
+const TRANSITIONS: ThemeTransition[] = [
+  { at: 0, from: "natural", to: "cooler" },
+  { at: 3 * 60 + 12, from: "cooler", to: "alien" },
+  { at: 9 * 60 - 12, from: "alien", to: "cooler" },
+  { at: 12 * 60, from: "cooler", to: "natural" },
+  { at: 15 * 60 + 12, from: "natural", to: "warmer" },
+  { at: 21 * 60 - 12, from: "warmer", to: "natural" },
 ];
-// So that each theme is active for 144 minutes in each of its light and dark phases,
-// with a 48-minute gray transition period between each theme for 288 minutes of gray too.
-// (Where 288 minutes is 1/5 of 24 hours.)
+
+const THEMES: ThemeName[] = ["grays", "cooler", "natural", "warmer", "alien"];
+
+const modulo = (value: number, divisor: number) =>
+  ((value % divisor) + divisor) % divisor;
 
 /**
- * Determine the automatic theme for a given local time.
+ * Resolve the discrete theme and interpolation state for a time of day.
  *
- * @param date The date/time to evaluate (defaults to now).
- * @returns The name of the appropriate theme.
+ * The gray windows remain the same as the original schedule. Within each
+ * window, progress runs from 0 to 1 between its surrounding themes.
  */
-export const getThemeForTime = (date: Date = new Date()): string => {
-  const minuteOfDay = date.getHours() * 60 + date.getMinutes();
+export const getThemeStateForMinutes = (
+  minuteOfDay: number,
+): ThemeTimeState => {
+  const minute = modulo(minuteOfDay, MINUTES_PER_DAY);
 
-  // Check whether we're within 24 minutes of any transition.
-  // Circular distance accounts for the transition at midnight.
-  const nearTransition = TRANSITIONS.some((transition) => {
-    const difference = Math.abs(minuteOfDay - transition);
-    const distance = Math.min(difference, MINUTES_PER_DAY - difference);
+  for (const transition of TRANSITIONS) {
+    const start = modulo(
+      transition.at - TRANSITION_HALF_WINDOW,
+      MINUTES_PER_DAY,
+    );
+    const elapsed = modulo(minute - start, MINUTES_PER_DAY);
 
-    return distance <= GRAY_WINDOW;
-  });
+    if (elapsed <= TRANSITION_LENGTH) {
+      return {
+        theme: "grays",
+        from: transition.from,
+        to: transition.to,
+        progress: elapsed / TRANSITION_LENGTH,
+      };
+    }
+  }
 
-  if (nearTransition) return "grays";
+  let theme: BaseTheme;
 
-  // Determine the theme based on the time of day.
-  if (minuteOfDay < 3 * 60) return "cooler";
-  if (minuteOfDay < 9 * 60) return "alien";
-  if (minuteOfDay < 12 * 60) return "cooler";
-  if (minuteOfDay < 15 * 60) return "natural";
-  if (minuteOfDay < 21 * 60) return "warmer";
+  if (minute < 3 * 60) theme = "cooler";
+  else if (minute < 9 * 60) theme = "alien";
+  else if (minute < 12 * 60) theme = "cooler";
+  else if (minute < 15 * 60) theme = "natural";
+  else if (minute < 21 * 60) theme = "warmer";
+  else theme = "natural";
 
-  return "natural";
+  return {
+    theme,
+    from: theme,
+    to: theme,
+    progress: 0,
+  };
 };
 
 /**
- * Automatically cycles through themes according to local time.
- *
- * Only operates when data-theme is unset or ends in "/auto".
- *
- * @returns A function that stops the automatic cycling.
+ * Determine the discrete automatic theme for a given local time.
  */
-export const cycleThemes = (): (() => void) => {
-  const html = document.documentElement;
+export const getThemeForTime = (date: Date = new Date()): ThemeName => {
+  return getThemeStateForMinutes(date.getHours() * 60 + date.getMinutes())
+    .theme;
+};
 
-  const updateTheme = () => {
-    const currentTheme = html.getAttribute("data-theme");
+interface ThemeTokenValues {
+  [theme: string]: string | undefined;
+}
 
-    // Respect manually selected themes.
-    if (currentTheme !== null && !currentTheme.endsWith("/auto")) {
-      return;
-    }
+type ThemeTokenMap = Map<string, ThemeTokenValues>;
 
-    const newTheme = `${getThemeForTime()}/auto`;
+interface InterpolatedValue {
+  value: string;
+  angle?: number;
+}
 
-    // Avoid unnecessary attribute mutations.
-    if (currentTheme !== newTheme) {
-      html.setAttribute("data-theme", newTheme);
+interface CycleThemesOptions {
+  onTimeUpdate?: (minutes: number, preview: boolean) => void;
+}
+
+export interface ThemeCycler {
+  setTheme(theme: ThemeName): void;
+  setPreviewTime(minutes: number): void;
+  setAuto(): string;
+  stop(): void;
+}
+
+/**
+ * Find registered custom-property syntaxes from CSS @property rules.
+ *
+ * CSSPropertyRule objects may be nested inside grouping rules such as
+ * @media, so those are traversed recursively too.
+ */
+const getRegisteredPropertySyntaxes = (): Map<string, string> => {
+  const syntaxes = new Map<string, string>();
+
+  const visitRules = (rules: CSSRuleList) => {
+    for (let i = 0; i < rules.length; i++) {
+      const rule = rules[i] as CSSRule & {
+        name?: unknown;
+        syntax?: unknown;
+        cssRules?: CSSRuleList;
+      };
+
+      if (typeof rule.name === "string" && typeof rule.syntax === "string") {
+        syntaxes.set(rule.name, rule.syntax);
+      }
+
+      if (rule.cssRules) {
+        visitRules(rule.cssRules);
+      }
     }
   };
 
-  // Set the appropriate theme immediately.
-  updateTheme();
+  for (let i = 0; i < document.styleSheets.length; i++) {
+    try {
+      visitRules(document.styleSheets[i].cssRules);
+    } catch {
+      // A cross-origin stylesheet may not permit inspection.
+    }
+  }
 
-  // Watch for changes to the data-theme attribute.
-  const observer = new MutationObserver(() => {
-    updateTheme();
-  });
+  return syntaxes;
+};
 
-  observer.observe(html, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
+/**
+ * Find all --variable-theme-theme declarations in computed root styles.
+ *
+ * For example, --ho-natural-theme is recorded as the "natural" endpoint
+ * for the underlying property --ho.
+ */
+const getThemeTokenValues = (styles: CSSStyleDeclaration): ThemeTokenMap => {
+  const values: ThemeTokenMap = new Map();
 
-  // Synchronize subsequent checks with the beginning of each minute.
+  for (let i = 0; i < styles.length; i++) {
+    const name = styles.item(i);
+
+    if (!name.startsWith("--")) continue;
+
+    for (const theme of THEMES) {
+      const suffix = `-${theme}-theme`;
+
+      if (!name.endsWith(suffix)) continue;
+
+      const property = name.slice(0, -suffix.length);
+      const value = styles.getPropertyValue(name).trim();
+
+      if (!value) break;
+
+      const endpoints = values.get(property) ?? {};
+      endpoints[theme] = value;
+      values.set(property, endpoints);
+
+      break;
+    }
+  }
+
+  return values;
+};
+
+const formatNumber = (value: number): string =>
+  String(Number(value.toFixed(5)));
+
+/**
+ * Convert a literal CSS angle to degrees.
+ *
+ * Unitless values are treated as degrees when the destination property
+ * is explicitly registered as an <angle>.
+ */
+const parseAngle = (value: string): number | null => {
+  const match =
+    /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(deg|grad|rad|turn)?$/i.exec(
+      value.trim(),
+    );
+
+  if (!match) return null;
+
+  const number = Number(match[1]);
+  const unit = match[2]?.toLowerCase() ?? "deg";
+
+  switch (unit) {
+    case "deg":
+      return number;
+    case "grad":
+      return number * 0.9;
+    case "rad":
+      return (number * 180) / Math.PI;
+    case "turn":
+      return number * 360;
+    default:
+      return null;
+  }
+};
+
+const shortestAngleDifference = (from: number, to: number): number =>
+  modulo(to - from + 180, 360) - 180;
+
+/**
+ * Choose the equivalent angle nearest the previous target.
+ *
+ * This prevents a sequence such as 358deg, 359deg, 0deg, 1deg from
+ * making a CSS transition take an unintended long route.
+ */
+const nearestEquivalentAngle = (angle: number, reference: number): number =>
+  angle + 360 * Math.round((reference - angle) / 360);
+
+const isNumericCssValue = (value: string): boolean => {
+  const simpleNumber = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[a-z]+|%)?$/i;
+
+  const mathFunction = /^(?:calc|min|max|clamp)\(/i;
+
+  return simpleNumber.test(value) || mathFunction.test(value);
+};
+
+/**
+ * Calculate the CSS values to assign to the underlying properties.
+ */
+const interpolateThemeTokens = (
+  state: ThemeTimeState,
+  tokens: ThemeTokenMap,
+  syntaxes: Map<string, string>,
+  previousAngles: Map<string, number>,
+): Map<string, InterpolatedValue> => {
+  const results = new Map<string, InterpolatedValue>();
+
+  for (const [property, endpoints] of tokens) {
+    const from = endpoints[state.from];
+    const to = endpoints[state.to];
+
+    if (from === undefined || to === undefined) continue;
+
+    const syntax = syntaxes.get(property) ?? "";
+
+    if (syntax.includes("<angle>")) {
+      const fromAngle = parseAngle(from);
+      const toAngle = parseAngle(to);
+
+      // Circular interpolation requires concrete angle values.
+      if (fromAngle === null || toAngle === null) continue;
+
+      const difference = shortestAngleDifference(fromAngle, toAngle);
+      let angle = fromAngle + difference * state.progress;
+
+      const previous = previousAngles.get(property);
+
+      if (previous !== undefined) {
+        angle = nearestEquivalentAngle(angle, previous);
+      }
+
+      results.set(property, {
+        value: `${formatNumber(angle)}deg`,
+        angle,
+      });
+
+      continue;
+    }
+
+    if (syntax.includes("<color>")) {
+      const fromWeight = 100 * (1 - state.progress);
+      const toWeight = 100 * state.progress;
+
+      results.set(property, {
+        value:
+          `color-mix(in oklab, ${from} ${formatNumber(fromWeight)}%, ` +
+          `${to} ${formatNumber(toWeight)}%)`,
+      });
+
+      continue;
+    }
+
+    // Other numeric CSS types are interpolated linearly by CSS itself.
+    // This permits compatible values such as 2rem and 30px to be mixed.
+    if (!isNumericCssValue(from) || !isNumericCssValue(to)) continue;
+
+    const value =
+      state.from === state.to
+        ? from
+        : `calc(${from} + (${to} - ${from}) * ${formatNumber(state.progress)})`;
+
+    results.set(property, { value });
+  }
+
+  return results;
+};
+
+/**
+ * Automatically cycles themes, or accepts a manually selected time preview.
+ */
+export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
+  const root = document.documentElement;
+  const syntaxes = getRegisteredPropertySyntaxes();
+
+  type InlineValue = {
+    value: string;
+    priority: string;
+  };
+
+  let mode: "auto" | "fixed" | "preview" =
+    !root.getAttribute("data-theme") ||
+    root.getAttribute("data-theme")!.endsWith("/auto")
+      ? "auto"
+      : "fixed";
+
+  let timeoutId: number | undefined;
   let intervalId: number | undefined;
+  let hasRendered = false;
 
-  const timeoutId = window.setTimeout(
-    () => {
-      updateTheme();
-      intervalId = window.setInterval(updateTheme, 60_000);
-    },
-    60_000 - (Date.now() % 60_000),
-  );
+  const managedProperties = new Set<string>();
+  const originalValues = new Map<string, InlineValue>();
+  let previousAngles = new Map<string, number>();
 
-  // Return a cleanup function.
-  return () => {
-    observer.disconnect();
-    window.clearTimeout(timeoutId);
+  const originalTransition = root.style.getPropertyValue("transition");
+  const originalTransitionPriority =
+    root.style.getPropertyPriority("transition");
+
+  const computedTransition = getComputedStyle(root).transition;
+  const baseTransition =
+    computedTransition === "all 0s ease 0s" ? "" : computedTransition;
+
+  const rememberOriginalValue = (property: string) => {
+    if (originalValues.has(property)) return;
+
+    originalValues.set(property, {
+      value: root.style.getPropertyValue(property),
+      priority: root.style.getPropertyPriority(property),
+    });
+  };
+
+  const restoreInlineValue = (property: string) => {
+    const original = originalValues.get(property);
+
+    if (original?.value) {
+      root.style.setProperty(property, original.value, original.priority);
+    } else {
+      root.style.removeProperty(property);
+    }
+
+    originalValues.delete(property);
+  };
+
+  const restoreTransition = () => {
+    if (originalTransition) {
+      root.style.setProperty(
+        "transition",
+        originalTransition,
+        originalTransitionPriority,
+      );
+    } else {
+      root.style.removeProperty("transition");
+    }
+  };
+
+  const setInterpolationTransition = (
+    properties: string[],
+    duration: number,
+  ) => {
+    if (properties.length === 0) {
+      restoreTransition();
+      return;
+    }
+
+    const transitions = properties.map(
+      (property) => `${property} ${duration}ms linear`,
+    );
+
+    if (baseTransition) transitions.unshift(baseTransition);
+
+    root.style.setProperty("transition", transitions.join(", "));
+  };
+
+  const clearManagedProperties = () => {
+    // Make a manually selected theme take effect immediately.
+    root.style.setProperty("transition", "none");
+
+    for (const property of managedProperties) {
+      restoreInlineValue(property);
+    }
+
+    managedProperties.clear();
+    previousAngles.clear();
+
+    restoreTransition();
+  };
+
+  const getCurrentMinutes = (): number => {
+    const now = new Date();
+    return now.getHours() * 60 + now.getMinutes();
+  };
+
+  const applyTime = (minutes: number, automatic: boolean) => {
+    const safeMinutes = Math.max(0, Math.min(MINUTES_PER_DAY, minutes));
+
+    const state = getThemeStateForMinutes(safeMinutes);
+    const themeAttribute = automatic ? `${state.theme}/auto` : state.theme;
+
+    if (root.getAttribute("data-theme") !== themeAttribute) {
+      root.setAttribute("data-theme", themeAttribute);
+    }
+
+    // All endpoint tokens are expected to be available simultaneously.
+    const styles = getComputedStyle(root);
+    const tokens = getThemeTokenValues(styles);
+
+    const targets = interpolateThemeTokens(
+      state,
+      tokens,
+      syntaxes,
+      previousAngles,
+    );
+
+    const propertiesToTransition = [
+      ...new Set([...managedProperties, ...targets.keys()]),
+    ];
+
+    // The first rendering is immediate. Subsequent automatic updates
+    // animate from the current value to the next minute's value.
+    const duration = automatic && hasRendered ? 60_000 : 0;
+
+    setInterpolationTransition(propertiesToTransition, duration);
+
+    // If a property no longer has both required endpoints, restore its
+    // stylesheet-defined value rather than leaving a stale inline value.
+    for (const property of managedProperties) {
+      if (!targets.has(property)) {
+        restoreInlineValue(property);
+      }
+    }
+
+    const nextAngles = new Map<string, number>();
+
+    for (const [property, target] of targets) {
+      rememberOriginalValue(property);
+      root.style.setProperty(property, target.value);
+
+      if (target.angle !== undefined) {
+        nextAngles.set(property, target.angle);
+      }
+    }
+
+    managedProperties.clear();
+
+    for (const property of targets.keys()) {
+      managedProperties.add(property);
+    }
+
+    previousAngles = nextAngles;
+    hasRendered = true;
+
+    options.onTimeUpdate?.(safeMinutes, !automatic);
+  };
+
+  const stopClock = () => {
+    if (timeoutId !== undefined) {
+      window.clearTimeout(timeoutId);
+      timeoutId = undefined;
+    }
 
     if (intervalId !== undefined) {
       window.clearInterval(intervalId);
+      intervalId = undefined;
     }
+  };
+
+  const tick = () => {
+    if (mode === "auto") {
+      applyTime(getCurrentMinutes(), true);
+    }
+  };
+
+  const startClock = () => {
+    stopClock();
+
+    if (mode !== "auto") return;
+
+    // Keep updates aligned with minute boundaries.
+    timeoutId = window.setTimeout(
+      () => {
+        timeoutId = undefined;
+        tick();
+
+        intervalId = window.setInterval(tick, 60_000);
+      },
+      60_000 - (Date.now() % 60_000),
+    );
+  };
+
+  // Respect the initial data-theme state.
+  if (mode === "auto") {
+    applyTime(getCurrentMinutes(), true);
+    startClock();
+  }
+
+  return {
+    setTheme(theme: ThemeName) {
+      mode = "fixed";
+      stopClock();
+      clearManagedProperties();
+      root.setAttribute("data-theme", theme);
+    },
+
+    setPreviewTime(minutes: number) {
+      mode = "preview";
+      stopClock();
+
+      const safeMinutes = Number.isFinite(minutes) ? minutes : 0;
+
+      // Preview updates should follow the slider immediately, not
+      // transition toward each new thumb position over 60 seconds.
+      applyTime(safeMinutes, false);
+    },
+
+    setAuto() {
+      mode = "auto";
+
+      const minutes = getCurrentMinutes();
+      applyTime(minutes, true);
+      startClock();
+
+      return root.getAttribute("data-theme") ?? "natural/auto";
+    },
+
+    stop() {
+      mode = "fixed";
+      stopClock();
+      clearManagedProperties();
+    },
   };
 };

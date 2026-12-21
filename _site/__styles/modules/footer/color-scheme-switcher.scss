@@ -152,9 +152,31 @@
         }
       }
     }
+  }
 
-    /* Don't show any of this in print */
-    @media only print {
+  #themeTimeSwitcher {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    font-size: 0.75rem;
+    width: min(calc(4 * (9ch + 2em) + 3rem), 100%);
+
+    label,
+    output {
+      display: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      cursor: pointer;
+    }
+  }
+
+  /* Don't show any of this in print */
+  @media only print {
+    .color-scheme-switcher,
+    #themeTimeSwitcher {
       display: none;
     }
   }

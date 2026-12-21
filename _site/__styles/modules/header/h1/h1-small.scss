@@ -25,7 +25,7 @@
     background-blend-mode: normal, overlay;
     flex-shrink: 0;
     filter: invert(var(--darkInvert))
-      hue-rotate(calc((var(--hm) - 120 + var(--darkHueShift)) * 1deg))
+      hue-rotate(calc(var(--hm) - 120deg + var(--darkHueShift)))
       saturate((var(--sm)));
   }
 

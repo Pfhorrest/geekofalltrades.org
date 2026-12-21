@@ -62,90 +62,80 @@ export const hydrateColorSwitcher = () => {
                 setPreference("color-scheme", "dark");
             });
         });
-        // Set up the color-scheme-switcher container
+        // Discrete theme controls.
         const themeSwitcher = footer.appendChild(document.createElement("div"));
         themeSwitcher.id = "themeSwitcher";
         themeSwitcher.classList.add("color-scheme-switcher");
-        // Create the controls
-        const grays = createControl("themeSwitcher", "grays-theme", "Grays");
-        if (grays) {
-            // console.log("created Grays:", grays);
+        const themes = [
+            "grays",
+            "alien",
+            "cooler",
+            "natural",
+            "warmer",
+        ];
+        for (const theme of themes) {
+            createControl("themeSwitcher", `${theme}-theme`, theme.charAt(0).toUpperCase() + theme.slice(1));
         }
-        const cooler = createControl("themeSwitcher", "cooler-theme", "Cooler");
-        if (cooler) {
-            // console.log("created Cooler:", cooler);
+        const autoThemeControl = createControl("themeSwitcher", "auto-theme", "Auto");
+        // Continuous time-of-day preview control.
+        const timeSwitcher = footer.appendChild(document.createElement("div"));
+        timeSwitcher.id = "themeTimeSwitcher";
+        timeSwitcher.classList.add("theme-time-switcher");
+        const timeLabel = timeSwitcher.appendChild(document.createElement("label"));
+        timeLabel.htmlFor = "themeTimePreview";
+        timeLabel.textContent = "Time of day";
+        const timeOutput = timeSwitcher.appendChild(document.createElement("output"));
+        timeOutput.htmlFor = "themeTimePreview";
+        const timeSlider = timeSwitcher.appendChild(document.createElement("input"));
+        timeSlider.id = "themeTimePreview";
+        timeSlider.type = "range";
+        timeSlider.min = "360";
+        timeSlider.max = "1080";
+        timeSlider.step = "any";
+        timeSlider.setAttribute("aria-label", "Preview the theme at a selected time of day");
+        const formatTime = (minutes) => {
+            const wrapped = Math.round(minutes) % 1440;
+            const hours = Math.floor(wrapped / 60);
+            const remainingMinutes = wrapped % 60;
+            const suffix = hours < 12 ? "AM" : "PM";
+            const displayHour = hours % 12 || 12;
+            return (`${displayHour}:` +
+                `${remainingMinutes < 10 ? "0" : ""}${remainingMinutes} ${suffix}`);
+        };
+        // Ping-pong function to wrap the slider value between min and max,
+        // creating a back-and-forth effect.
+        const pingPong = (value, min, max) => {
+            const span = max - min;
+            if (span <= 0)
+                return min;
+            const period = span * 2;
+            // Euclidean modulo handles negative offsets properly
+            const offset = (((value - min) % period) + period) % period;
+            return offset <= span ? min + offset : max - (offset - span);
+        };
+        // Start the cycler and keep the slider synchronized with its time source.
+        const themeCycler = cycleThemes({
+            onTimeUpdate: (minutes, preview) => {
+                timeSlider.value = String(pingPong(minutes, 360, 1080));
+                timeOutput.textContent = `${preview ? "Preview" : "Current"}: ${formatTime(minutes)}`;
+            },
+        });
+        timeSlider.addEventListener("input", () => {
+            themeCycler.setPreviewTime(Number(timeSlider.value));
+        });
+        // Fixed theme selection.
+        for (const theme of themes) {
+            document.querySelectorAll(`.${theme}-theme`).forEach((control) => {
+                control.addEventListener("click", () => {
+                    themeCycler.setTheme(theme);
+                    setPreference("theme", theme);
+                });
+            });
         }
-        const natural = createControl("themeSwitcher", "natural-theme", "Natural");
-        if (natural) {
-            // console.log("created Natural:", natural);
-        }
-        const warmer = createControl("themeSwitcher", "warmer-theme", "Warmer");
-        if (warmer) {
-            // console.log("created Warmer:", warmer);
-        }
-        const alien = createControl("themeSwitcher", "alien-theme", "Alien");
-        if (alien) {
-            // console.log("created Alien:", alien);
-        }
-        const autoTheme = createControl("themeSwitcher", "auto-theme", "Auto");
-        if (autoTheme) {
-            // console.log("created Auto:", autoTheme);
-        }
-        // Add event listeners
-        document.querySelectorAll(".grays-theme").forEach((control) => {
-            // console.log("Setting up event listener on", control);
-            control.addEventListener("click", () => {
-                // console.log("Switch to grays theme");
-                document.documentElement.setAttribute("data-theme", "grays");
-                setPreference("theme", "grays");
-            });
+        // Restore automatic cycling using the actual local time.
+        autoThemeControl === null || autoThemeControl === void 0 ? void 0 : autoThemeControl.addEventListener("click", () => {
+            setPreference("theme", themeCycler.setAuto());
         });
-        document.querySelectorAll(".warmer-theme").forEach((control) => {
-            // console.log("Setting up event listener on", control);
-            control.addEventListener("click", () => {
-                // console.log("Switch to warmer theme");
-                document.documentElement.setAttribute("data-theme", "warmer");
-                setPreference("theme", "warmer");
-            });
-        });
-        document.querySelectorAll(".natural-theme").forEach((control) => {
-            // console.log("Setting up event listener on", control);
-            control.addEventListener("click", () => {
-                // console.log("Switch to natural theme");
-                document.documentElement.setAttribute("data-theme", "natural");
-                setPreference("theme", "natural");
-            });
-        });
-        document.querySelectorAll(".cooler-theme").forEach((control) => {
-            // console.log("Setting up event listener on", control);
-            control.addEventListener("click", () => {
-                // console.log("Switch to cooler theme");
-                document.documentElement.setAttribute("data-theme", "cooler");
-                setPreference("theme", "cooler");
-            });
-        });
-        document.querySelectorAll(".alien-theme").forEach((control) => {
-            // console.log("Setting up event listener on", control);
-            control.addEventListener("click", () => {
-                // console.log("Switch to alien theme");
-                document.documentElement.setAttribute("data-theme", "alien");
-                setPreference("theme", "alien");
-            });
-        });
-        document.querySelectorAll(".auto-theme").forEach((control) => {
-            // console.log("Setting up event listener on", control);
-            control.addEventListener("click", () => {
-                // console.log("Switch to auto theme");
-                let currentTheme = document.documentElement.getAttribute("data-theme");
-                if (!currentTheme) {
-                    currentTheme = "natural"; // Default to natural if no theme is set
-                }
-                const newTheme = currentTheme.split("/")[0]; // Remove any existing "/auto" suffix
-                document.documentElement.setAttribute("data-theme", `${newTheme}/auto`);
-                setPreference("theme", `${newTheme}/auto`);
-            });
-        });
-        cycleThemes(); // Start the automatic theme cycling
     }
 };
 //# sourceMappingURL=hydrateColorSwitcher.js.map

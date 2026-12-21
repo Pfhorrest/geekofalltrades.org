@@ -10,61 +10,87 @@
 @mixin colors-config {
   & {
     // Hue
-    --hd: 120; // Default main hue
-    --ho: 0; // Default hue offset
+    --hd: 120deg; // Default main hue
+    @property --hd {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 120deg;
+    }
 
+    --ho: 0deg; // Default hue offset
+    @property --ho {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 0deg;
+    }
+
+    --hs: 60deg; // Default hue separation
+    @property --hs {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 60deg;
+    }
     // Saturation
     --sm: 50%; // Main saturation
+    @property --sm {
+      syntax: "<percentage>";
+      inherits: true;
+      initial-value: 50%;
+    }
 
     // Lightness
     --lmo: 75%; // Main lightness offset; contrast from background
+    @property --lmo {
+      syntax: "<percentage>";
+      inherits: true;
+      initial-value: 75%;
+    }
 
     // Horizontal rule coloration
     hr {
-      filter: hue-rotate(calc(var(--ho) * 1deg))
-        drop-shadow(0 2pt 1pt var(--shade));
+      filter: hue-rotate(var(--ho)) drop-shadow(0 2pt 1pt var(--shade));
     }
   }
-  --ho-natural: 0; // Hue offset for natural theme
-  --hs-natural: 60; // Hue separation for natural theme
+  --ho-natural-theme: 0deg; // Hue offset for natural theme
+  --hs-natural-theme: 60deg; // Hue separation for natural theme
   &[data-theme^="natural"] {
     // Hue
-    --ho: var(--ho-natural); // Hue offset
-    --hs: var(--hs-natural); // Hue separation
+    --ho: var(--ho-natural-theme); // Hue offset
+    --hs: var(--hs-natural-theme); // Hue separation
   }
 
-  --ho-warm: -75; // Hue offset for warmer theme
-  --hs-warm: 15; // Hue separation for warmer theme
+  --ho-warmer-theme: -75deg; // Hue offset for warmer theme
+  --hs-warmer-theme: 15deg; // Hue separation for warmer theme
   &[data-theme^="warmer"] {
     // Hue
-    --ho: var(--ho-warm); // Hue offset
-    --hs: var(--hs-warm); // Hue separation
+    --ho: var(--ho-warmer-theme); // Hue offset
+    --hs: var(--hs-warmer-theme); // Hue separation
   }
 
-  --ho-cooler: 75; // Hue offset for cooler theme
-  --hs-cooler: 15; // Hue separation for cooler theme
+  --ho-cooler-theme: 75deg; // Hue offset for cooler theme
+  --hs-cooler-theme: 15deg; // Hue separation for cooler theme
   &[data-theme^="cooler"] {
     // Hue
-    --ho: var(--ho-cooler); // Hue offset
-    --hs: var(--hs-cooler); // Hue separation
+    --ho: var(--ho-cooler-theme); // Hue offset
+    --hs: var(--hs-cooler-theme); // Hue separation
   }
 
-  --ho-alien: 180; // Hue offset for alien theme
-  --hs-alien: -60; // Hue separation for alien theme
+  --ho-alien-theme: 180deg; // Hue offset for alien theme
+  --hs-alien-theme: -60deg; // Hue separation for alien theme
   &[data-theme^="alien"] {
     // Hue
-    --ho: var(--ho-alien); // Hue offset
-    --hs: var(--hs-alien); // Hue separation
+    --ho: var(--ho-alien-theme); // Hue offset
+    --hs: var(--hs-alien-theme); // Hue separation
   }
 
-  --sm-grays: 0%; // Main saturation for grays themes
+  --sm-grays-theme: 0%; // Main saturation for grays themes
   &[data-theme^="grays"] {
     // Hue
-    --ho: var(--ho-natural); // Hue offset
-    --hs: var(--hs-natural); // Hue separation
+    --ho: var(--ho-natural-theme); // Hue offset
+    --hs: var(--hs-natural-theme); // Hue separation
 
     // Saturation
-    --sm: var(--sm-grays);
+    --sm: var(--sm-grays-theme);
     hr {
       filter: grayscale(1) drop-shadow(0 2pt 1pt var(--shade));
     }

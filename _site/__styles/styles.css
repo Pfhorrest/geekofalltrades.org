@@ -5,53 +5,97 @@
   /* General site-wide color variables */
 }
 :root {
-  --hd: 120;
-  --ho: 0;
+  --hd: 120deg;
+}
+@property --hd {
+  :root {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 120deg;
+  }
+}
+:root {
+  --ho: 0deg;
+}
+@property --ho {
+  :root {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+  }
+}
+:root {
+  --hs: 60deg;
+}
+@property --hs {
+  :root {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 60deg;
+  }
+}
+:root {
   --sm: 50%;
+}
+@property --sm {
+  :root {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 50%;
+  }
+}
+:root {
   --lmo: 75%;
 }
+@property --lmo {
+  :root {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 75%;
+  }
+}
 :root hr {
-  filter: hue-rotate(calc(var(--ho) * 1deg)) drop-shadow(0 2pt 1pt var(--shade));
+  filter: hue-rotate(var(--ho)) drop-shadow(0 2pt 1pt var(--shade));
 }
 :root {
-  --ho-natural: 0;
-  --hs-natural: 60;
+  --ho-natural-theme: 0deg;
+  --hs-natural-theme: 60deg;
 }
 :root[data-theme^=natural] {
-  --ho: var(--ho-natural);
-  --hs: var(--hs-natural);
+  --ho: var(--ho-natural-theme);
+  --hs: var(--hs-natural-theme);
 }
 :root {
-  --ho-warm: -75;
-  --hs-warm: 15;
+  --ho-warmer-theme: -75deg;
+  --hs-warmer-theme: 15deg;
 }
 :root[data-theme^=warmer] {
-  --ho: var(--ho-warm);
-  --hs: var(--hs-warm);
+  --ho: var(--ho-warmer-theme);
+  --hs: var(--hs-warmer-theme);
 }
 :root {
-  --ho-cooler: 75;
-  --hs-cooler: 15;
+  --ho-cooler-theme: 75deg;
+  --hs-cooler-theme: 15deg;
 }
 :root[data-theme^=cooler] {
-  --ho: var(--ho-cooler);
-  --hs: var(--hs-cooler);
+  --ho: var(--ho-cooler-theme);
+  --hs: var(--hs-cooler-theme);
 }
 :root {
-  --ho-alien: 180;
-  --hs-alien: -60;
+  --ho-alien-theme: 180deg;
+  --hs-alien-theme: -60deg;
 }
 :root[data-theme^=alien] {
-  --ho: var(--ho-alien);
-  --hs: var(--hs-alien);
+  --ho: var(--ho-alien-theme);
+  --hs: var(--hs-alien-theme);
 }
 :root {
-  --sm-grays: 0%;
+  --sm-grays-theme: 0%;
 }
 :root[data-theme^=grays] {
-  --ho: var(--ho-natural);
-  --hs: var(--hs-natural);
-  --sm: var(--sm-grays);
+  --ho: var(--ho-natural-theme);
+  --hs: var(--hs-natural-theme);
+  --sm: var(--sm-grays-theme);
 }
 :root[data-theme^=grays] hr {
   filter: grayscale(1) drop-shadow(0 2pt 1pt var(--shade));
@@ -73,7 +117,7 @@
     --black: black;
     --white: white;
     --darkInvert: 0;
-    --darkHueShift: 0;
+    --darkHueShift: 0deg;
   }
 }
 :root[data-color-scheme=light], html[data-color-scheme=light] :root {
@@ -83,7 +127,7 @@
   --black: black;
   --white: white;
   --darkInvert: 0;
-  --darkHueShift: 0;
+  --darkHueShift: 0deg;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -93,7 +137,7 @@
     --black: white;
     --white: black;
     --darkInvert: 1;
-    --darkHueShift: 180;
+    --darkHueShift: 180deg;
   }
 }
 :root[data-color-scheme=dark], html[data-color-scheme=dark] :root {
@@ -103,7 +147,7 @@
   --black: white;
   --white: black;
   --darkInvert: 1;
-  --darkHueShift: 180;
+  --darkHueShift: 180deg;
 }
 :root {
   --lt9: calc(var(--lm) + (var(--lti) * 9));
@@ -531,7 +575,7 @@ header h1::before {
   background: center/contain no-repeat url(/_media/images/logo-main.png), radial-gradient(circle closest-side, white 0%, transparent 80%);
   background-blend-mode: normal, overlay;
   flex-shrink: 0;
-  filter: invert(var(--darkInvert)) hue-rotate(calc((var(--hm) - 120 + var(--darkHueShift)) * 1deg)) saturate(var(--sm));
+  filter: invert(var(--darkInvert)) hue-rotate(calc(var(--hm) - 120deg + var(--darkHueShift))) saturate(var(--sm));
 }
 header h1 {
   /* Places a hamburger menu in an ::after pseudo-element */
@@ -2705,8 +2749,8 @@ footer p {
   font-size: min(2rem, 4vw);
   letter-spacing: 0.25ch;
   color: white;
-  -webkit-text-fill-color: white;
-  -webkit-text-stroke: 0.0625em black;
+  -webkit-text-fill-color: var(--cm75);
+  -webkit-text-stroke: 0.125em black;
   paint-order: stroke fill;
   text-shadow: 0.0125em 0.0125em 0.0125em #000, 0.025em 0.025em 0.025em rgba(0, 0, 0, 0.5333333333), 0.05em 0.05em 0.05em rgba(0, 0, 0, 0.2666666667), 0.1em 0.1em 0.1em rgba(0, 0, 0, 0.1333333333);
 }
@@ -2931,15 +2975,30 @@ html[data-theme$=auto] .color-scheme-switcher a.auto-theme {
   opacity: 1;
 }
 
-.color-scheme-switcher {
-  /* Don't show any of this in print */
+#themeTimeSwitcher {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  font-size: 0.75rem;
+  width: min(4 * (9ch + 2em) + 3rem, 100%);
 }
+#themeTimeSwitcher label,
+#themeTimeSwitcher output {
+  display: none;
+}
+#themeTimeSwitcher input[type=range] {
+  width: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Don't show any of this in print */
 @media only print {
-  .color-scheme-switcher {
+  .color-scheme-switcher,
+  #themeTimeSwitcher {
     display: none;
   }
 }
-
 /* Reduced motion switcher */
 .reduced-motion-switcher {
   /* The container */

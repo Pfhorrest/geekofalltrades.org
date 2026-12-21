@@ -118,8 +118,8 @@
       font-size: min(2rem, 4vw);
       letter-spacing: 0.25ch;
       color: white;
-      -webkit-text-fill-color: white;
-      -webkit-text-stroke: calc(1em / 16) black;
+      -webkit-text-fill-color: var(--cm75);
+      -webkit-text-stroke: calc(1em / 8) black;
       paint-order: stroke fill;
       text-shadow:
         0.0125em 0.0125em 0.0125em #000,
