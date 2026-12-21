@@ -94,7 +94,7 @@
     --hs: var(--hs-natural-theme); // Hue separation
 
     // Saturation
-    --sm: var(--sm-grays-theme) !important; // Main saturation
+    --sm: var(--sm-grays-theme);
     hr {
       filter: grayscale(1) drop-shadow(0 2pt 1pt var(--shade));
     }
