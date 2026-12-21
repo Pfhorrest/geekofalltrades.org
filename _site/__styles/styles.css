@@ -322,7 +322,7 @@
 @media (prefers-color-scheme: light) {
   :root {
     --cloudLight: hsl(
-      from var(--cloudColor) h calc(var(--sm) * 2) calc(100% / 2) / 50%
+      from var(--cloudColor) h calc(var(--smss) * 2) calc(100% / 2) / 50%
     );
     --cloudColor: hsl(
       var(--skyHue1) calc(var(--smss) * 2) calc(100% / 2) / 25%
@@ -345,7 +345,7 @@
 }
 :root[data-color-scheme=light], html[data-color-scheme=light] :root {
   --cloudLight: hsl(
-    from var(--cloudColor) h calc(var(--sm) * 2) calc(100% / 2) / 50%
+    from var(--cloudColor) h calc(var(--smss) * 2) calc(100% / 2) / 50%
   );
   --cloudColor: hsl(
     var(--skyHue1) calc(var(--smss) * 2) calc(100% / 2) / 25%
