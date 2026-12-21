@@ -58,14 +58,14 @@
     /* Figures that can be hue or saturation adjusted with themes */
     &.themable {
       img {
-        filter: hue-rotate(calc((var(--hm) - 120) * 1deg)) saturate((var(--sm)));
+        filter: hue-rotate(var(--ho)) saturate((var(--sm)));
       }
     }
     /* Figures that can fully adjusted with modes and themes */
     &.invertible.themable {
       img {
         filter: invert(var(--darkInvert))
-          hue-rotate(calc((var(--hm) - 120 + var(--darkHueShift)) * 1deg))
+          hue-rotate(calc(var(--ho) + var(--darkHueShift)))
           saturate((var(--sm)));
       }
     }

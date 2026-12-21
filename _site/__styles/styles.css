@@ -1873,13 +1873,13 @@ main section figure {
   /* Figures that can be hue or saturation adjusted with themes */
 }
 main section figure.themable img {
-  filter: hue-rotate(calc((var(--hm) - 120) * 1deg)) saturate(var(--sm));
+  filter: hue-rotate(var(--ho)) saturate(var(--sm));
 }
 main section figure {
   /* Figures that can fully adjusted with modes and themes */
 }
 main section figure.invertible.themable img {
-  filter: invert(var(--darkInvert)) hue-rotate(calc((var(--hm) - 120 + var(--darkHueShift)) * 1deg)) saturate(var(--sm));
+  filter: invert(var(--darkInvert)) hue-rotate(calc(var(--ho) + var(--darkHueShift))) saturate(var(--sm));
 }
 main section figure {
   /* Figures that aren't freeform within sections but rather 
