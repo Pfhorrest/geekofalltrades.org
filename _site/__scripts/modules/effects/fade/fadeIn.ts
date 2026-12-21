@@ -61,7 +61,7 @@ export const fadeIn = async (
   // unless inherent opacity is 0, in which case keep inline opacity
   element.style.transition = "none";
   element.style.removeProperty("opacity");
-  if (getComputedStyle(element).opacity == "0") {
+  if (+element.style.opacity == 0) {
     element.style.opacity = `${initialOpacity}`;
   }
   element.style.removeProperty("transition");
