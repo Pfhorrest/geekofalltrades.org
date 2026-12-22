@@ -267,5 +267,24 @@ describe("themeCssSvg", () => {
         yield flushAsyncWork();
         expect(element.style.getPropertyValue("background-image")).toBe(original);
     }));
+    it("preserves custom property references in gradient layers", () => __awaiter(void 0, void 0, void 0, function* () {
+        const style = document.createElement("style");
+        style.textContent = `
+    h1 {
+      background-image:
+        linear-gradient(var(--test-gradient-color), black),
+        url("${svgUrl}");
+    }
+  `;
+        document.head.append(style);
+        const element = document.createElement("h1");
+        document.body.append(element);
+        const { themeCssSvg } = yield importThemeCssSvg();
+        themeCssSvg(element, "background");
+        yield waitForDataUrl(element);
+        const generated = element.style.getPropertyValue("background-image");
+        expect(generated).toContain("var(--test-gradient-color)");
+        expect(generated).toContain("data:image/svg+xml;charset=utf-8,");
+    }));
 });
 //# sourceMappingURL=themeCssSvg.test.js.map

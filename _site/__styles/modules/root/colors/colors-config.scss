@@ -9,8 +9,8 @@
 
 @mixin colors-config {
   & {
-    transition-property: --hd, --ho, --hs, --sm;
-    transition-duration: 60s;
+    --interpolationHueDelay: 0ms;
+    --interpolationSaturationDelay: 0ms;
 
     // Hue
     --hd: 120deg; // Default main hue

@@ -16,12 +16,70 @@
 ///  - General color variable styles
 
 @mixin colors-header-footer {
-  --skyHue3: 0; // 120 - 120
-  --skyHue2: 30; // 120 - 90
-  --skyHue1: 60; // 120 - 60
-  --seaHue1: 180; // 120 + 60
-  --seaHue2: 210; // 120 + 90
-  --seaHue3: 240; // 120 + 120
+  transition:
+    all var(--interpolationDuration) linear,
+    --smss var(--interpolationDuration) linear
+      var(--interpolationSaturationDelay),
+    --skyHue3 var(--interpolationDuration) linear var(--interpolationHueDelay),
+    --skyHue2 var(--interpolationDuration) linear var(--interpolationHueDelay),
+    --skyHue1 var(--interpolationDuration) linear var(--interpolationHueDelay),
+    --seaHue1 var(--interpolationDuration) linear var(--interpolationHueDelay),
+    --seaHue2 var(--interpolationDuration) linear var(--interpolationHueDelay),
+    --seaHue3 var(--interpolationDuration) linear var(--interpolationHueDelay);
+
+  // Main saturation for sky and sea colors
+  @at-root {
+    @property --smss {
+      syntax: "<percentage>";
+      inherits: true;
+      initial-value: 50%;
+    }
+  }
+  --smss: var(--sm);
+  &[data-theme^="grays"] {
+    --smss: var(--sm-grays-theme);
+  }
+
+  // Hues for sky and sea colors
+  @at-root {
+    @property --skyHue3 {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 0deg;
+    }
+    @property --skyHue2 {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 30deg;
+    }
+    @property --skyHue1 {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 60deg;
+    }
+    @property --seaHue1 {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 180deg;
+    }
+    @property --seaHue2 {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 210deg;
+    }
+    @property --seaHue3 {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 240deg;
+    }
+  }
+
+  --skyHue3: 0deg; // 120 - 120
+  --skyHue2: 30deg; // 120 - 90
+  --skyHue1: 60deg; // 120 - 60
+  --seaHue1: 180deg; // 120 + 60
+  --seaHue2: 210deg; // 120 + 90
+  --seaHue3: 240deg; // 120 + 120
   // --skyHue3: calc(var(--hm) - 2 * var(--hs)); // 0; // 120 - 120
   // --skyHue2: calc(var(--hm) - 1.5 * var(--hs)); // 30; // 120 - 90
   // --skyHue1: calc(var(--hm) - 1 * var(--hs)); // 60; // 120 - 60
@@ -30,12 +88,12 @@
   // --seaHue3: calc(var(--hm) + 2 * var(--hs)); // 240; // 120 + 120
 
   &[data-theme^="warmer"] {
-    --skyHue3: 30; // 45 - 15
-    --skyHue2: 45; // 45 + 0
-    --skyHue1: 60; // 45 + 15
-    --seaHue1: 30; // 45 - 15
-    --seaHue2: 15; // 45 - 30
-    --seaHue3: 0; // 45 - 45
+    --skyHue3: 30deg; // 45 - 15
+    --skyHue2: 45deg; // 45 + 0
+    --skyHue1: 60deg; // 45 + 15
+    --seaHue1: 30deg; // 45 - 15
+    --seaHue2: 15deg; // 45 - 30
+    --seaHue3: 0deg; // 45 - 45
     // --sshCenter: calc(var(--hm) - var(--hs));
     // --skyHue3: calc(var(--sshCenter) + 0 * var(--hs)); // 30; // 45 - 15
     // --skyHue2: calc(var(--sshCenter) + 1 * var(--hs)); // 45; // 45 + 0
@@ -46,12 +104,12 @@
   }
 
   &[data-theme^="cooler"] {
-    --skyHue3: 210; // 195 + 15
-    --skyHue2: 195; // 195 + 0
-    --skyHue1: 180; // 195 - 15
-    --seaHue1: 210; // 195 + 15
-    --seaHue2: 225; // 195 + 30
-    --seaHue3: 240; // 195 + 45
+    --skyHue3: 210deg; // 195 + 15
+    --skyHue2: 195deg; // 195 + 0
+    --skyHue1: 180deg; // 195 - 15
+    --seaHue1: 210deg; // 195 + 15
+    --seaHue2: 225deg; // 195 + 30
+    --seaHue3: 240deg; // 195 + 45
     // --sshCenter: calc(var(--hm) + var(--hs));
     // --skyHue3: calc(var(--sshCenter) - 0 * var(--hs)); // 210; // 195 + 15
     // --skyHue2: calc(var(--sshCenter) - 1 * var(--hs)); // 195; // 195 + 0
@@ -62,12 +120,12 @@
   }
 
   &[data-theme^="alien"] {
-    --skyHue3: 0; // 300 + 60
-    --skyHue2: 330; // 300 + 30
-    --skyHue1: 315; // 300 + 15
-    --seaHue1: 285; // 300 - 15
-    --seaHue2: 270; // 300 - 30
-    --seaHue3: 240; // 300 - 60
+    --skyHue3: 0deg; // 300 + 60
+    --skyHue2: 330deg; // 300 + 30
+    --skyHue1: 315deg; // 300 + 15
+    --seaHue1: 285deg; // 300 - 15
+    --seaHue2: 270deg; // 300 - 30
+    --seaHue3: 240deg; // 300 - 60
     // --sshCenter: calc(var(--hm));
     // --skyHue3: calc(var(--sshCenter) - 1 * var(--hs)); // 0; // 300 + 60
     // --skyHue2: calc(var(--sshCenter) - 0.5 * var(--hs)); // 330; // 300 + 30
@@ -77,19 +135,7 @@
     // --seaHue3: calc(var(--sshCenter) + 1 * var(--hs)); // 240; // 300 - 60
   }
 
-  --smss: var(--sm); // Main saturation for sea and sky
-  transition: --smss 60s;
-  @at-root {
-    @property --smss {
-      syntax: "<percentage>";
-      inherits: true;
-      initial-value: 50%;
-    }
-  }
-  &[data-theme^="grays"] {
-    --smss: var(--sm-grays-theme);
-  }
-
+  // Lightnesses and compositions for sky and sea colors
   @include prefers-color-scheme("light") {
     --cloudLight: hsl(
       from var(--cloudColor) h calc(var(--smss) * 2) calc(100% / 2) / 50%
@@ -112,7 +158,6 @@
       from var(--swellColor) h calc(var(--smss) * 2) calc(100% / 2) / 50%
     );
   }
-
   @include prefers-color-scheme("dark") {
     --cloudLight: hsl(
       from var(--cloudColor) h calc(var(--smss) * 2) calc(100% / 2) / 50%

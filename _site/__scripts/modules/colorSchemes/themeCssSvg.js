@@ -397,76 +397,66 @@ const hasSvgUrl = (value) => {
     return findMatches(value, pattern).some((match) => svgUrlInfo(extractUrl(match)) !== null);
 };
 /**
- * Gets an image property's authored value from a CSS declaration.
- *
- * CSSStyleDeclaration may expose a longhand property through its shorthand.
- * If it doesn't, try expanding the shorthand explicitly.
+ * Retrieves an explicitly declared image property from a CSS declaration.
  *
  * @param style The CSS declaration to inspect.
  * @param property The image property to retrieve.
- * @returns The authored value and its importance, or null if absent.
+ * @returns The authored value and importance, or null if not declared.
  */
-const getDeclaredImageValue = (style, property) => {
-    var _a;
-    const directValue = style.getPropertyValue(property).trim();
-    if (directValue) {
-        return {
-            value: directValue,
-            important: style.getPropertyPriority(property) === "important",
-        };
-    }
-    const shorthands = {
-        "background-image": ["background"],
-        "mask-image": ["mask"],
-        "list-style-image": ["list-style"],
+const getExplicitImageDeclaration = (style, property) => {
+    const isDeclared = Array.from({ length: style.length }, (_, index) => style.item(index)).includes(property);
+    if (!isDeclared)
+        return null;
+    const value = style.getPropertyValue(property).trim();
+    if (!value)
+        return null;
+    return {
+        value,
+        important: style.getPropertyPriority(property) === "important",
     };
-    for (const shorthand of (_a = shorthands[property]) !== null && _a !== void 0 ? _a : []) {
-        const shorthandValue = style.getPropertyValue(shorthand).trim();
-        if (!shorthandValue)
-            continue;
-        const expanded = document.createElement("div").style;
-        expanded.setProperty(shorthand, shorthandValue);
-        const value = expanded.getPropertyValue(property).trim();
-        if (value) {
-            return {
-                value,
-                important: style.getPropertyPriority(shorthand) === "important",
-            };
-        }
-    }
-    return null;
 };
 /**
- * Retrieves an image property's authored value before CSS custom properties
- * are substituted.
+ * Finds the authored image property's value for an element.
  *
- * Inline declarations take precedence. Otherwise, matching active stylesheet
- * rules are examined in stylesheet/source order.
+ * This deliberately retrieves the explicit longhand declaration rather than
+ * expanding a background shorthand. That preserves var() references inside
+ * gradients and other image layers.
+ *
+ * Matching stylesheet declarations are considered in source order. Inline
+ * declarations and !important priorities are also taken into account.
  *
  * @param element The element whose image property is being processed.
  * @param property The image property to retrieve.
- * @returns The authored image value, or an empty string if unavailable.
+ * @returns The authored value, or an empty string if unavailable.
  */
 const getAuthoredImageValue = (element, property) => {
-    var _a;
-    // An existing inline declaration takes precedence over stylesheet rules.
-    const inline = getDeclaredImageValue(element.style, property);
-    if (inline)
+    const inline = getExplicitImageDeclaration(element.style, property);
+    if (inline === null || inline === void 0 ? void 0 : inline.important)
         return inline.value;
-    let winner = null;
-    const considerDeclaration = (style) => {
-        const declaration = getDeclaredImageValue(style, property);
+    // A mutable object avoids TypeScript's inability to track assignments
+    // made to a local variable from within a nested callback.
+    const winner = {
+        value: "",
+        important: false,
+        found: false,
+    };
+    const consider = (style) => {
+        const declaration = getExplicitImageDeclaration(style, property);
         if (!declaration)
             return;
-        if (!winner ||
+        if (!winner.found ||
             (declaration.important && !winner.important) ||
             declaration.important === winner.important) {
-            winner = declaration;
+            winner.value = declaration.value;
+            winner.important = declaration.important;
+            winner.found = true;
         }
     };
     const mediaMatches = (condition) => {
+        if (!condition || condition === "all")
+            return true;
         try {
-            return !condition || window.matchMedia(condition).matches;
+            return window.matchMedia(condition).matches;
         }
         catch (_a) {
             return true;
@@ -474,10 +464,12 @@ const getAuthoredImageValue = (element, property) => {
     };
     const visitRules = (rules) => {
         for (const rule of Array.from(rules)) {
-            if (rule instanceof CSSStyleRule) {
+            if (rule.type === 1) {
+                // CSSStyleRule
+                const styleRule = rule;
                 try {
-                    if (element.matches(rule.selectorText)) {
-                        considerDeclaration(rule.style);
+                    if (element.matches(styleRule.selectorText)) {
+                        consider(styleRule.style);
                     }
                 }
                 catch (_a) {
@@ -485,18 +477,23 @@ const getAuthoredImageValue = (element, property) => {
                 }
                 continue;
             }
-            // Only inspect rules whose conditions currently apply.
-            if (typeof CSSMediaRule !== "undefined" &&
-                rule instanceof CSSMediaRule &&
-                !mediaMatches(rule.conditionText)) {
-                continue;
+            if (rule.type === 4) {
+                // CSSMediaRule
+                const mediaRule = rule;
+                if (!mediaMatches(mediaRule.conditionText))
+                    continue;
             }
-            if (typeof CSSSupportsRule !== "undefined" &&
-                rule instanceof CSSSupportsRule &&
-                !CSS.supports(rule.conditionText)) {
-                continue;
+            if (rule.type === 12) {
+                // CSSSupportsRule
+                const supportsRule = rule;
+                try {
+                    if (!CSS.supports(supportsRule.conditionText))
+                        continue;
+                }
+                catch (_b) {
+                    // Continue if the condition cannot be evaluated.
+                }
             }
-            // Recurse into @media, @supports, @layer, and other grouping rules.
             if ("cssRules" in rule) {
                 visitRules(rule.cssRules);
             }
@@ -508,11 +505,15 @@ const getAuthoredImageValue = (element, property) => {
         try {
             visitRules(sheet.cssRules);
         }
-        catch (_b) {
+        catch (_a) {
             // Cross-origin stylesheets may not permit CSSOM inspection.
         }
     }
-    return (_a = winner === null || winner === void 0 ? void 0 : winner.value) !== null && _a !== void 0 ? _a : "";
+    // An inline normal declaration outranks ordinary stylesheet declarations,
+    // but a stylesheet !important declaration outranks it.
+    if (winner.found && winner.important)
+        return winner.value;
+    return (inline === null || inline === void 0 ? void 0 : inline.value) || winner.value;
 };
 /**
  * Generates a prefix for the element based on its tag name.
@@ -679,9 +680,9 @@ const processTarget = (target) => __awaiter(void 0, void 0, void 0, function* ()
         restoreOriginalProperty(element, property, state);
     const authoredValue = getAuthoredImageValue(element, property);
     const computedValue = getComputedStyle(element).getPropertyValue(property);
-    // Prefer the authored value so that var() references in gradients survive.
-    // Fall back to computed style when an SVG URL is supplied indirectly through
-    // a custom property or the authored stylesheet cannot be inspected.
+    // Prefer authored CSS so that var() references survive.
+    // Fall back to computed CSS when the image URL comes from a custom property
+    // or the original declaration cannot be inspected.
     const sourceValue = hasSvgUrl(authoredValue) ? authoredValue : computedValue;
     if (!hasSvgUrl(sourceValue))
         return;

@@ -335,14 +335,31 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
   const originalValues = new Map<string, InlineValue>();
   let previousAngles = new Map<string, number>();
 
-  const originalTransition = root.style.getPropertyValue("transition");
-  const originalTransitionPriority =
-    root.style.getPropertyPriority("transition");
+  const interpolationTimingProperties = [
+    "--interpolationDuration",
+    "--interpolationHueDelay",
+    "--interpolationSaturationDelay",
+  ] as const;
 
-  const computedTransition = getComputedStyle(root).transition;
-  const baseTransition =
-    computedTransition === "all 0s ease 0s" ? "" : computedTransition;
+  const originalInterpolationTiming = new Map(
+    interpolationTimingProperties.map((property) => [
+      property,
+      {
+        value: root.style.getPropertyValue(property),
+        priority: root.style.getPropertyPriority(property),
+      },
+    ]),
+  );
 
+  const restoreInterpolationTiming = () => {
+    for (const [property, original] of originalInterpolationTiming) {
+      if (original.value) {
+        root.style.setProperty(property, original.value, original.priority);
+      } else {
+        root.style.removeProperty(property);
+      }
+    }
+  };
   const rememberOriginalValue = (property: string) => {
     if (originalValues.has(property)) return;
 
@@ -364,39 +381,11 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
     originalValues.delete(property);
   };
 
-  const restoreTransition = () => {
-    if (originalTransition) {
-      root.style.setProperty(
-        "transition",
-        originalTransition,
-        originalTransitionPriority,
-      );
-    } else {
-      root.style.removeProperty("transition");
-    }
-  };
-
-  const setInterpolationTransition = (
-    properties: string[],
-    duration: number,
-  ) => {
-    if (properties.length === 0) {
-      restoreTransition();
-      return;
-    }
-
-    const transitions = properties.map(
-      (property) => `${property} ${duration}ms linear`,
-    );
-
-    if (baseTransition) transitions.unshift(baseTransition);
-
-    root.style.setProperty("transition", transitions.join(", "));
-  };
-
   const clearManagedProperties = () => {
     // Make a manually selected theme take effect immediately.
-    root.style.setProperty("transition", "none");
+    root.style.setProperty("--interpolationDuration", "0ms");
+    root.style.setProperty("--interpolationHueDelay", "0ms");
+    root.style.setProperty("--interpolationSaturationDelay", "0ms");
 
     for (const property of managedProperties) {
       restoreInlineValue(property);
@@ -404,8 +393,6 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
 
     managedProperties.clear();
     previousAngles.clear();
-
-    restoreTransition();
   };
 
   const getCurrentMinutes = (): number => {
@@ -416,7 +403,36 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
   const applyTime = (minutes: number, automatic: boolean) => {
     const safeMinutes = Math.max(0, Math.min(MINUTES_PER_DAY, minutes));
 
+    // The initial rendering and manual previews are immediate.
+    // Subsequent automatic updates transition over one minute.
+    const duration = automatic && hasRendered ? 60_000 : 0;
+
     const state = getThemeStateForMinutes(safeMinutes);
+
+    const previousTheme = root.getAttribute("data-theme") ?? "";
+    const wasGrays = previousTheme.startsWith("grays");
+    const willBeGrays = state.theme === "grays";
+
+    let hueDelay = 0;
+    let saturationDelay = 0;
+
+    if (automatic && duration > 0) {
+      if (!wasGrays && willBeGrays) {
+        // Entering grays: saturation first, hues second.
+        hueDelay = duration;
+      } else if (wasGrays && !willBeGrays) {
+        // Leaving grays: hues first, saturation second.
+        saturationDelay = duration;
+      }
+    }
+
+    root.style.setProperty("--interpolationDuration", `${duration}ms`);
+    root.style.setProperty("--interpolationHueDelay", `${hueDelay}ms`);
+    root.style.setProperty(
+      "--interpolationSaturationDelay",
+      `${saturationDelay}ms`,
+    );
+
     const themeAttribute = automatic ? `${state.theme}/auto` : state.theme;
 
     if (root.getAttribute("data-theme") !== themeAttribute) {
@@ -434,16 +450,6 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
       syntaxes,
       previousAngles,
     );
-
-    const propertiesToTransition = [
-      ...new Set([...managedProperties, ...targets.keys()]),
-    ];
-
-    // The first rendering is immediate. Subsequent automatic updates
-    // animate from the current value to the next minute's value.
-    const duration = automatic && hasRendered ? 60_000 : 0;
-
-    setInterpolationTransition(propertiesToTransition, duration);
 
     // If a property no longer has both required endpoints, restore its
     // stylesheet-defined value rather than leaving a stale inline value.
@@ -475,7 +481,6 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
 
     options.onTimeUpdate?.(safeMinutes, !automatic);
   };
-
   const stopClock = () => {
     if (timeoutId !== undefined) {
       window.clearTimeout(timeoutId);
@@ -551,6 +556,7 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
       mode = "fixed";
       stopClock();
       clearManagedProperties();
+      restoreInterpolationTiming();
     },
   };
 };

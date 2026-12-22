@@ -5,8 +5,8 @@
   /* General site-wide color variables */
 }
 :root {
-  transition-property: --hd, --ho, --hs, --sm;
-  transition-duration: 60s;
+  --interpolationHueDelay: 0ms;
+  --interpolationSaturationDelay: 0ms;
   --hd: 120deg;
 }
 @property --hd {
@@ -272,48 +272,80 @@
 }
 :root {
   /* Colors variables for header and footer */
-  --skyHue3: 0;
-  --skyHue2: 30;
-  --skyHue1: 60;
-  --seaHue1: 180;
-  --seaHue2: 210;
-  --seaHue3: 240;
-}
-:root[data-theme^=warmer] {
-  --skyHue3: 30;
-  --skyHue2: 45;
-  --skyHue1: 60;
-  --seaHue1: 30;
-  --seaHue2: 15;
-  --seaHue3: 0;
-}
-:root[data-theme^=cooler] {
-  --skyHue3: 210;
-  --skyHue2: 195;
-  --skyHue1: 180;
-  --seaHue1: 210;
-  --seaHue2: 225;
-  --seaHue3: 240;
-}
-:root[data-theme^=alien] {
-  --skyHue3: 0;
-  --skyHue2: 330;
-  --skyHue1: 315;
-  --seaHue1: 285;
-  --seaHue2: 270;
-  --seaHue3: 240;
-}
-:root {
-  --smss: var(--sm);
-  transition: --smss 60s;
+  transition: all var(--interpolationDuration) linear, --smss var(--interpolationDuration) linear var(--interpolationSaturationDelay), --skyHue3 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue3 var(--interpolationDuration) linear var(--interpolationHueDelay);
 }
 @property --smss {
   syntax: "<percentage>";
   inherits: true;
   initial-value: 50%;
 }
+:root {
+  --smss: var(--sm);
+}
 :root[data-theme^=grays] {
   --smss: var(--sm-grays-theme);
+}
+@property --skyHue3 {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --skyHue2 {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 30deg;
+}
+@property --skyHue1 {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 60deg;
+}
+@property --seaHue1 {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 180deg;
+}
+@property --seaHue2 {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 210deg;
+}
+@property --seaHue3 {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 240deg;
+}
+:root {
+  --skyHue3: 0deg;
+  --skyHue2: 30deg;
+  --skyHue1: 60deg;
+  --seaHue1: 180deg;
+  --seaHue2: 210deg;
+  --seaHue3: 240deg;
+}
+:root[data-theme^=warmer] {
+  --skyHue3: 30deg;
+  --skyHue2: 45deg;
+  --skyHue1: 60deg;
+  --seaHue1: 30deg;
+  --seaHue2: 15deg;
+  --seaHue3: 0deg;
+}
+:root[data-theme^=cooler] {
+  --skyHue3: 210deg;
+  --skyHue2: 195deg;
+  --skyHue1: 180deg;
+  --seaHue1: 210deg;
+  --seaHue2: 225deg;
+  --seaHue3: 240deg;
+}
+:root[data-theme^=alien] {
+  --skyHue3: 0deg;
+  --skyHue2: 330deg;
+  --skyHue1: 315deg;
+  --seaHue1: 285deg;
+  --seaHue2: 270deg;
+  --seaHue3: 240deg;
 }
 @media (prefers-color-scheme: light) {
   :root {
