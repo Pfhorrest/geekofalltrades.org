@@ -78,10 +78,13 @@
   }
 
   --smss: var(--sm); // Main saturation for sea and sky
+  @property --smss {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 50%;
+  }
   &[data-theme^="grays"] {
-    --smss: var(
-      --sm-grays-theme
-    ) !important; // Force saturation to 0% for grays theme
+    --smss: var(--sm-grays-theme);
   }
 
   @include prefers-color-scheme("light") {

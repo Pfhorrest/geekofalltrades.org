@@ -314,10 +314,15 @@
 :root {
   --smss: var(--sm);
 }
+@property --smss {
+  :root {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 50%;
+  }
+}
 :root[data-theme^=grays] {
-  --smss: var(
-    --sm-grays-theme
-  ) !important;
+  --smss: var(--sm-grays-theme);
 }
 @media (prefers-color-scheme: light) {
   :root {
