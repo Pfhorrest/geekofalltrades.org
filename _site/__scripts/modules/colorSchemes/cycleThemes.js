@@ -1,3 +1,4 @@
+import { setPreference } from "../preferences/setPreference";
 const MINUTES_PER_DAY = 24 * 60;
 const TRANSITION_HALF_WINDOW = 24;
 const TRANSITION_LENGTH = TRANSITION_HALF_WINDOW * 2;
@@ -285,6 +286,7 @@ export const cycleThemes = (options = {}) => {
         if (root.getAttribute("data-theme") !== themeAttribute) {
             root.setAttribute("data-theme", themeAttribute);
         }
+        setPreference("theme", themeAttribute);
         // All endpoint tokens are expected to be available simultaneously.
         const styles = getComputedStyle(root);
         const tokens = getThemeTokenValues(styles);
@@ -356,6 +358,7 @@ export const cycleThemes = (options = {}) => {
             stopClock();
             clearManagedProperties();
             root.setAttribute("data-theme", theme);
+            setPreference("theme", `${theme}/auto`);
         },
         setPreviewTime(minutes) {
             mode = "preview";
