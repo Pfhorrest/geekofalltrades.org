@@ -503,6 +503,144 @@ const hasSvgUrl = (value: string): boolean => {
 };
 
 /**
+ * Retrieves an explicitly declared image property from a CSS declaration.
+ *
+ * @param style The CSS declaration to inspect.
+ * @param property The image property to retrieve.
+ * @returns The authored value and importance, or null if not declared.
+ */
+const getExplicitImageDeclaration = (
+  style: CSSStyleDeclaration,
+  property: string,
+): { value: string; important: boolean } | null => {
+  const isDeclared = Array.from({ length: style.length }, (_, index) =>
+    style.item(index),
+  ).includes(property);
+
+  if (!isDeclared) return null;
+
+  const value = style.getPropertyValue(property).trim();
+  if (!value) return null;
+
+  return {
+    value,
+    important: style.getPropertyPriority(property) === "important",
+  };
+};
+
+/**
+ * Finds the authored image property's value for an element.
+ *
+ * This deliberately retrieves the explicit longhand declaration rather than
+ * expanding a background shorthand. That preserves var() references inside
+ * gradients and other image layers.
+ *
+ * Matching stylesheet declarations are considered in source order. Inline
+ * declarations and !important priorities are also taken into account.
+ *
+ * @param element The element whose image property is being processed.
+ * @param property The image property to retrieve.
+ * @returns The authored value, or an empty string if unavailable.
+ */
+const getAuthoredImageValue = (
+  element: HTMLElement,
+  property: string,
+): string => {
+  const inline = getExplicitImageDeclaration(element.style, property);
+
+  if (inline?.important) return inline.value;
+
+  // A mutable object avoids TypeScript's inability to track assignments
+  // made to a local variable from within a nested callback.
+  const winner = {
+    value: "",
+    important: false,
+    found: false,
+  };
+
+  const consider = (style: CSSStyleDeclaration): void => {
+    const declaration = getExplicitImageDeclaration(style, property);
+    if (!declaration) return;
+
+    if (
+      !winner.found ||
+      (declaration.important && !winner.important) ||
+      declaration.important === winner.important
+    ) {
+      winner.value = declaration.value;
+      winner.important = declaration.important;
+      winner.found = true;
+    }
+  };
+
+  const mediaMatches = (condition: string): boolean => {
+    if (!condition || condition === "all") return true;
+
+    try {
+      return window.matchMedia(condition).matches;
+    } catch {
+      return true;
+    }
+  };
+
+  const visitRules = (rules: CSSRuleList): void => {
+    for (const rule of Array.from(rules)) {
+      if (rule.type === 1) {
+        // CSSStyleRule
+        const styleRule = rule as CSSStyleRule;
+
+        try {
+          if (element.matches(styleRule.selectorText)) {
+            consider(styleRule.style);
+          }
+        } catch {
+          // Ignore selectors that cannot be evaluated.
+        }
+
+        continue;
+      }
+
+      if (rule.type === 4) {
+        // CSSMediaRule
+        const mediaRule = rule as CSSMediaRule;
+        if (!mediaMatches(mediaRule.conditionText)) continue;
+      }
+
+      if (rule.type === 12) {
+        // CSSSupportsRule
+        const supportsRule = rule as CSSSupportsRule;
+
+        try {
+          if (!CSS.supports(supportsRule.conditionText)) continue;
+        } catch {
+          // Continue if the condition cannot be evaluated.
+        }
+      }
+
+      if ("cssRules" in rule) {
+        visitRules((rule as CSSGroupingRule).cssRules);
+      }
+    }
+  };
+
+  for (const sheet of Array.from(document.styleSheets)) {
+    if (sheet.disabled || !mediaMatches(sheet.media.mediaText)) continue;
+
+    try {
+      visitRules(sheet.cssRules);
+    } catch {
+      // Cross-origin stylesheets may not permit CSSOM inspection.
+    }
+  }
+
+  // An inline normal declaration outranks ordinary stylesheet declarations,
+  // but a stylesheet !important declaration outranks it.
+  if (winner.found && winner.important) return winner.value;
+
+  return inline?.value || winner.value;
+};
+
+/**
  * Generates a prefix for the element based on its tag name.
  *
  * @param element The HTML element for which to generate a prefix.
@@ -688,7 +826,14 @@ const processTarget = async (target: RegisteredTarget): Promise<void> => {
   // Temporarily expose the original cascade so a theme change can select a different URL.
   if (state?.generatedValue) restoreOriginalProperty(element, property, state);
 
-  const sourceValue = getComputedStyle(element).getPropertyValue(property);
+  const authoredValue = getAuthoredImageValue(element, property);
+  const computedValue = getComputedStyle(element).getPropertyValue(property);
+
+  // Prefer authored CSS so that var() references survive.
+  // Fall back to computed CSS when the image URL comes from a custom property
+  // or the original declaration cannot be inspected.
+  const sourceValue = hasSvgUrl(authoredValue) ? authoredValue : computedValue;
+
   if (!hasSvgUrl(sourceValue)) return;
 
   state = state || saveTargetState(element, key, property);

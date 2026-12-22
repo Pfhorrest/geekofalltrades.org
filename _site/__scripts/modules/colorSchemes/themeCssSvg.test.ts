@@ -40,6 +40,7 @@ beforeEach(() => {
   // jsdom's CSS.supports implementation is incomplete. For these tests, colors
   // are intentionally limited to known CSS color literals in the SVG fixtures.
   vi.stubGlobal("CSS", {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     supports: (_property: string, _value: string): boolean => true,
   });
 
@@ -385,5 +386,32 @@ describe("themeCssSvg", () => {
     await flushAsyncWork();
 
     expect(element.style.getPropertyValue("background-image")).toBe(original);
+  });
+
+  it("preserves custom property references in gradient layers", async () => {
+    const style = document.createElement("style");
+
+    style.textContent = `
+    h1 {
+      background-image:
+        linear-gradient(var(--test-gradient-color), black),
+        url("${svgUrl}");
+    }
+  `;
+
+    document.head.append(style);
+
+    const element = document.createElement("h1");
+    document.body.append(element);
+
+    const { themeCssSvg } = await importThemeCssSvg();
+
+    themeCssSvg(element, "background");
+    await waitForDataUrl(element);
+
+    const generated = element.style.getPropertyValue("background-image");
+
+    expect(generated).toContain("var(--test-gradient-color)");
+    expect(generated).toContain("data:image/svg+xml;charset=utf-8,");
   });
 });

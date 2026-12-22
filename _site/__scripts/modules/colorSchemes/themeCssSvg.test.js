@@ -38,6 +38,7 @@ beforeEach(() => {
     // jsdom's CSS.supports implementation is incomplete. For these tests, colors
     // are intentionally limited to known CSS color literals in the SVG fixtures.
     vi.stubGlobal("CSS", {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         supports: (_property, _value) => true,
     });
     // Keep native computed styles for image properties, but reliably expose local

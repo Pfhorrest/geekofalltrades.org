@@ -9,42 +9,55 @@
 
 @mixin colors-config {
   & {
+    transition-property: --hd, --ho, --hs, --sm;
+    transition-duration: 60s;
+
     // Hue
     --hd: 120deg; // Default main hue
-    @property --hd {
-      syntax: "<angle>";
-      inherits: true;
-      initial-value: 120deg;
+    @at-root {
+      @property --hd {
+        syntax: "<angle>";
+        inherits: true;
+        initial-value: 120deg;
+      }
     }
 
     --ho: 0deg; // Default hue offset
-    @property --ho {
-      syntax: "<angle>";
-      inherits: true;
-      initial-value: 0deg;
+    @at-root {
+      @property --ho {
+        syntax: "<angle>";
+        inherits: true;
+        initial-value: 0deg;
+      }
     }
 
     --hs: 60deg; // Default hue separation
-    @property --hs {
-      syntax: "<angle>";
-      inherits: true;
-      initial-value: 60deg;
+    @at-root {
+      @property --hs {
+        syntax: "<angle>";
+        inherits: true;
+        initial-value: 60deg;
+      }
     }
 
     // Saturation
     --sm: 50%; // Main saturation
-    @property --sm {
-      syntax: "<percentage>";
-      inherits: true;
-      initial-value: 50%;
+    @at-root {
+      @property --sm {
+        syntax: "<percentage>";
+        inherits: true;
+        initial-value: 50%;
+      }
     }
 
     // Lightness
     --lmo: 75%; // Main lightness offset; contrast from background
-    @property --lmo {
-      syntax: "<percentage>";
-      inherits: true;
-      initial-value: 75%;
+    @at-root {
+      @property --lmo {
+        syntax: "<percentage>";
+        inherits: true;
+        initial-value: 75%;
+      }
     }
 
     // Horizontal rule coloration

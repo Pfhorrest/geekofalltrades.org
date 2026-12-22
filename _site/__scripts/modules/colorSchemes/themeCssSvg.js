@@ -397,6 +397,124 @@ const hasSvgUrl = (value) => {
     return findMatches(value, pattern).some((match) => svgUrlInfo(extractUrl(match)) !== null);
 };
 /**
+ * Gets an image property's authored value from a CSS declaration.
+ *
+ * CSSStyleDeclaration may expose a longhand property through its shorthand.
+ * If it doesn't, try expanding the shorthand explicitly.
+ *
+ * @param style The CSS declaration to inspect.
+ * @param property The image property to retrieve.
+ * @returns The authored value and its importance, or null if absent.
+ */
+const getDeclaredImageValue = (style, property) => {
+    var _a;
+    const directValue = style.getPropertyValue(property).trim();
+    if (directValue) {
+        return {
+            value: directValue,
+            important: style.getPropertyPriority(property) === "important",
+        };
+    }
+    const shorthands = {
+        "background-image": ["background"],
+        "mask-image": ["mask"],
+        "list-style-image": ["list-style"],
+    };
+    for (const shorthand of (_a = shorthands[property]) !== null && _a !== void 0 ? _a : []) {
+        const shorthandValue = style.getPropertyValue(shorthand).trim();
+        if (!shorthandValue)
+            continue;
+        const expanded = document.createElement("div").style;
+        expanded.setProperty(shorthand, shorthandValue);
+        const value = expanded.getPropertyValue(property).trim();
+        if (value) {
+            return {
+                value,
+                important: style.getPropertyPriority(shorthand) === "important",
+            };
+        }
+    }
+    return null;
+};
+/**
+ * Retrieves an image property's authored value before CSS custom properties
+ * are substituted.
+ *
+ * Inline declarations take precedence. Otherwise, matching active stylesheet
+ * rules are examined in stylesheet/source order.
+ *
+ * @param element The element whose image property is being processed.
+ * @param property The image property to retrieve.
+ * @returns The authored image value, or an empty string if unavailable.
+ */
+const getAuthoredImageValue = (element, property) => {
+    var _a;
+    // An existing inline declaration takes precedence over stylesheet rules.
+    const inline = getDeclaredImageValue(element.style, property);
+    if (inline)
+        return inline.value;
+    let winner = null;
+    const considerDeclaration = (style) => {
+        const declaration = getDeclaredImageValue(style, property);
+        if (!declaration)
+            return;
+        if (!winner ||
+            (declaration.important && !winner.important) ||
+            declaration.important === winner.important) {
+            winner = declaration;
+        }
+    };
+    const mediaMatches = (condition) => {
+        try {
+            return !condition || window.matchMedia(condition).matches;
+        }
+        catch (_a) {
+            return true;
+        }
+    };
+    const visitRules = (rules) => {
+        for (const rule of Array.from(rules)) {
+            if (rule instanceof CSSStyleRule) {
+                try {
+                    if (element.matches(rule.selectorText)) {
+                        considerDeclaration(rule.style);
+                    }
+                }
+                catch (_a) {
+                    // Ignore selectors that cannot be evaluated.
+                }
+                continue;
+            }
+            // Only inspect rules whose conditions currently apply.
+            if (typeof CSSMediaRule !== "undefined" &&
+                rule instanceof CSSMediaRule &&
+                !mediaMatches(rule.conditionText)) {
+                continue;
+            }
+            if (typeof CSSSupportsRule !== "undefined" &&
+                rule instanceof CSSSupportsRule &&
+                !CSS.supports(rule.conditionText)) {
+                continue;
+            }
+            // Recurse into @media, @supports, @layer, and other grouping rules.
+            if ("cssRules" in rule) {
+                visitRules(rule.cssRules);
+            }
+        }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+        if (sheet.disabled || !mediaMatches(sheet.media.mediaText))
+            continue;
+        try {
+            visitRules(sheet.cssRules);
+        }
+        catch (_b) {
+            // Cross-origin stylesheets may not permit CSSOM inspection.
+        }
+    }
+    return (_a = winner === null || winner === void 0 ? void 0 : winner.value) !== null && _a !== void 0 ? _a : "";
+};
+/**
  * Generates a prefix for the element based on its tag name.
  *
  * @param element The HTML element for which to generate a prefix.
@@ -559,7 +677,12 @@ const processTarget = (target) => __awaiter(void 0, void 0, void 0, function* ()
     // Temporarily expose the original cascade so a theme change can select a different URL.
     if (state === null || state === void 0 ? void 0 : state.generatedValue)
         restoreOriginalProperty(element, property, state);
-    const sourceValue = getComputedStyle(element).getPropertyValue(property);
+    const authoredValue = getAuthoredImageValue(element, property);
+    const computedValue = getComputedStyle(element).getPropertyValue(property);
+    // Prefer the authored value so that var() references in gradients survive.
+    // Fall back to computed style when an SVG URL is supplied indirectly through
+    // a custom property or the authored stylesheet cannot be inspected.
+    const sourceValue = hasSvgUrl(authoredValue) ? authoredValue : computedValue;
     if (!hasSvgUrl(sourceValue))
         return;
     state = state || saveTargetState(element, key, property);
