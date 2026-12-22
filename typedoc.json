@@ -18,4 +18,5 @@
     "css",
     "json"
   ],
+  "logLevel": "Error",
 }
