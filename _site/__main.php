@@ -62,7 +62,7 @@
 		<div class="item">
 			<p class="title">Graphic Design</p>
 			<picture>
-				<img src="/graphics/logos/_media/images/forrest-logo-thumb.png" alt="" />
+				<img src="/graphics/logos/_media/images/forrest-logo-thumb.jpg" alt="" />
 			</picture>
 			<p class="description">Examples of my work in various subfields of graphic design.</p>
 			<a class="cover" href="graphics">View graphic design portfolio</a>

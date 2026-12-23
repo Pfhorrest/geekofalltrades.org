@@ -5,16 +5,14 @@
 		echo render_gallery($images = array(
 			array(
 				'title' => '<i>Codex Quaerentis</i> logo',
-				'filename' => 'codex.jpg',
+				'filename' => 'logo-codex.png',
 				'description' => 'Illustrator and Photoshop, 2019.'
 			),
-
 			array(
 				'title' => '<i>Vintage Pinball &amp; Games</i> logo',
 				'filename' => 'vintage-pinballs-sign-logo.jpg',
 				'description' => 'Illustrator, 2014.'
 			),
-
 			array(
 				'title' => '<i>Eternal</i> Pfhor logon',
 				'filename' => '../../../../eternal/_media/images/logons/terminal-pfhor.jpg',
@@ -30,7 +28,6 @@
 				'filename' => '../../../../eternal/_media/images/logons/terminal-forerunner.jpg',
 				'description' => 'Illustrator, 2013.'
 			),
-
 			array(
 				'title' => 'Personal logo',
 				'filename' => 'forrest-logo.png',
@@ -66,7 +63,6 @@
 				'filename' => 'AntiqueDollsLogo.jpg',
 				'description' => 'Illustrator, 2009.'
 			),
-
 			array(
 				'title' => '<i>Eternal</i> banner',
 				'filename' => 'eternal-banner.png',
@@ -78,7 +74,6 @@
 				'description' => 'Illustrator, 2010.'
 			),
 	
-
 			array(
 				'title' => '<i>Anacapa Equipment</i> logo',
 				'filename' => 'AnacapaEquipmentLogo.jpg',
@@ -86,7 +81,7 @@
 			),
 			array(
 				'title' => '<i>Chronicles of Quelouva</i> logo',
-				'filename' => 'quelouva.png',
+				'filename' => 'logo-chronicles.png',
 				'description' => 'Illustrator and Photoshop, 2009.'
 			),
 			array(
@@ -94,7 +89,6 @@
 				'filename' => 'ZenPopBanner.gif',
 				'description' => 'Illustrator, 2004/2009.'
 			),
-
 			array(
 				'title' => '<i>Ashen Spire</i> heraldry',
 				'filename' => 'Ashen_Spire_fancy.png',
