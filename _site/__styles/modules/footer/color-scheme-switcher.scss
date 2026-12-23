@@ -159,7 +159,7 @@
     flex-flow: column nowrap;
     align-items: stretch;
     font-size: 0.75rem;
-    width: min(calc(4 * (9ch + 2em) + 3rem), 100%);
+    width: min(calc(4 * (9ch + 2em) + 3rem), calc((4 / 6) * 100%));
 
     label,
     output {

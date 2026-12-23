@@ -3026,7 +3026,7 @@ html[data-theme$=auto] .color-scheme-switcher a.auto-theme {
   flex-flow: column nowrap;
   align-items: stretch;
   font-size: 0.75rem;
-  width: min(4 * (9ch + 2em) + 3rem, 100%);
+  width: min(4 * (9ch + 2em) + 3rem, 66.6666666667%);
 }
 #themeTimeSwitcher label,
 #themeTimeSwitcher output {
