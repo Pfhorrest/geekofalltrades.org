@@ -18,6 +18,9 @@
 @mixin colors-header-footer {
   transition:
     all var(--interpolationDuration) linear,
+    --ho var(--interpolationDuration) linear,
+    --hs var(--interpolationDuration) linear,
+    --sm var(--interpolationDuration) linear,
     --smss var(--interpolationDuration) linear
       var(--interpolationSaturationDelay),
     --skyHue3 var(--interpolationDuration) linear var(--interpolationHueDelay),

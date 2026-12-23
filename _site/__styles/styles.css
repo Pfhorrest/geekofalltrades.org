@@ -272,7 +272,7 @@
 }
 :root {
   /* Colors variables for header and footer */
-  transition: all var(--interpolationDuration) linear, --smss var(--interpolationDuration) linear var(--interpolationSaturationDelay), --skyHue3 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue3 var(--interpolationDuration) linear var(--interpolationHueDelay);
+  transition: all var(--interpolationDuration) linear, --ho var(--interpolationDuration) linear, --hs var(--interpolationDuration) linear, --sm var(--interpolationDuration) linear, --smss var(--interpolationDuration) linear var(--interpolationSaturationDelay), --skyHue3 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue3 var(--interpolationDuration) linear var(--interpolationHueDelay);
 }
 @property --smss {
   syntax: "<percentage>";

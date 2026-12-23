@@ -400,12 +400,16 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
     return now.getHours() * 60 + now.getMinutes();
   };
 
-  const applyTime = (minutes: number, automatic: boolean) => {
+  const applyTime = (
+    minutes: number,
+    automatic: boolean,
+    immediate = false,
+  ) => {
     const safeMinutes = Math.max(0, Math.min(MINUTES_PER_DAY, minutes));
 
     // The initial rendering and manual previews are immediate.
     // Subsequent automatic updates transition over one minute.
-    const duration = automatic && hasRendered ? 60_000 : 0;
+    const duration = automatic && hasRendered && !immediate ? 60_000 : 0;
 
     const state = getThemeStateForMinutes(safeMinutes);
 
@@ -543,15 +547,25 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
     },
 
     setAuto() {
+      const enteringAuto = mode !== "auto";
       mode = "auto";
 
       const minutes = getCurrentMinutes();
-      applyTime(minutes, true);
+
+      // Synchronize immediately when entering Auto.
+      applyTime(minutes, true, enteringAuto);
+
+      if (enteringAuto) {
+        // Force the browser to commit the zero-duration changes before
+        // enabling transitions for subsequent automatic updates.
+        getComputedStyle(root).getPropertyValue("--ho");
+        root.style.setProperty("--interpolationDuration", "60000ms");
+      }
+
       startClock();
 
       return root.getAttribute("data-theme") ?? "natural/auto";
     },
-
     stop() {
       mode = "fixed";
       stopClock();
