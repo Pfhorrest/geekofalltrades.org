@@ -20,6 +20,7 @@
   "scripts": {
     "setup:photos": "cd process_photos && rm -rf .venv && python3.11 -m venv .venv && . .venv/bin/activate && pip install --upgrade pip && pip install -r ./requirements.txt && echo '✅ Setup complete! venv recreated with Python 3.11 and dependencies installed.' && cd ..",
     "process:photos": ". process_photos/.venv/bin/activate && python3 -m process_photos && deactivate",
+    "process:photos:retro": ". process_photos/.venv/bin/activate && python3 -m process_photos -r && deactivate",
     "stage:photos": "rsync -azh --progress --partial --delete _site/photos/ goat:~/dev.geekofalltrades.org/_site/photos/ && echo 'Photos synced to stage.'",
     "watch:photos": "bash scripts/watch-photos.sh",
     "format:check": "prettier --check",
