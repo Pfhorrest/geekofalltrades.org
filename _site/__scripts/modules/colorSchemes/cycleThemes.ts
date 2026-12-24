@@ -3,6 +3,7 @@ import { setPreference } from "../preferences/setPreference";
 const MINUTES_PER_DAY = 24 * 60;
 const TRANSITION_HALF_WINDOW = 24;
 const TRANSITION_LENGTH = TRANSITION_HALF_WINDOW * 2;
+const MAX_AUTOMATIC_UPDATE_GAP = TRANSITION_LENGTH * 60000;
 
 export type ThemeName = "grays" | "cooler" | "natural" | "warmer" | "alien";
 
@@ -330,6 +331,7 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
   let timeoutId: number | undefined;
   let intervalId: number | undefined;
   let hasRendered = false;
+  let lastAutomaticUpdateAt: number | null = null;
 
   const managedProperties = new Set<string>();
   const originalValues = new Map<string, InlineValue>();
@@ -409,7 +411,17 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
 
     // The initial rendering and manual previews are immediate.
     // Subsequent automatic updates transition over one minute.
-    const duration = automatic && hasRendered && !immediate ? 60_000 : 0;
+    const now = Date.now();
+
+    const resumedAfterGap =
+      automatic &&
+      lastAutomaticUpdateAt !== null &&
+      now - lastAutomaticUpdateAt > MAX_AUTOMATIC_UPDATE_GAP;
+
+    const synchronizeImmediately = immediate || resumedAfterGap;
+
+    const duration =
+      automatic && hasRendered && !synchronizeImmediately ? 60_000 : 0;
 
     const state = getThemeStateForMinutes(safeMinutes);
 
@@ -483,6 +495,16 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
     previousAngles = nextAngles;
     hasRendered = true;
 
+    if (automatic) {
+      lastAutomaticUpdateAt = now;
+
+      // Restore the normal automatic duration after an immediate update.
+      if (duration === 0) {
+        getComputedStyle(root).getPropertyValue("--ho");
+        root.style.setProperty("--interpolationDuration", "60000ms");
+      }
+    }
+
     options.onTimeUpdate?.(safeMinutes, !automatic);
   };
   const stopClock = () => {
@@ -554,13 +576,6 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
 
       // Synchronize immediately when entering Auto.
       applyTime(minutes, true, enteringAuto);
-
-      if (enteringAuto) {
-        // Force the browser to commit the zero-duration changes before
-        // enabling transitions for subsequent automatic updates.
-        getComputedStyle(root).getPropertyValue("--ho");
-        root.style.setProperty("--interpolationDuration", "60000ms");
-      }
 
       startClock();
 

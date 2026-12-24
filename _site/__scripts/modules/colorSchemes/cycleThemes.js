@@ -2,6 +2,7 @@ import { setPreference } from "../preferences/setPreference";
 const MINUTES_PER_DAY = 24 * 60;
 const TRANSITION_HALF_WINDOW = 24;
 const TRANSITION_LENGTH = TRANSITION_HALF_WINDOW * 2;
+const MAX_AUTOMATIC_UPDATE_GAP = TRANSITION_LENGTH * 60000;
 // The midpoint and direction of each existing gray transition window.
 const TRANSITIONS = [
     { at: 0, from: "natural", to: "cooler" },
@@ -221,6 +222,7 @@ export const cycleThemes = (options = {}) => {
     let timeoutId;
     let intervalId;
     let hasRendered = false;
+    let lastAutomaticUpdateAt = null;
     const managedProperties = new Set();
     const originalValues = new Map();
     let previousAngles = new Map();
@@ -284,7 +286,12 @@ export const cycleThemes = (options = {}) => {
         const safeMinutes = Math.max(0, Math.min(MINUTES_PER_DAY, minutes));
         // The initial rendering and manual previews are immediate.
         // Subsequent automatic updates transition over one minute.
-        const duration = automatic && hasRendered && !immediate ? 60000 : 0;
+        const now = Date.now();
+        const resumedAfterGap = automatic &&
+            lastAutomaticUpdateAt !== null &&
+            now - lastAutomaticUpdateAt > MAX_AUTOMATIC_UPDATE_GAP;
+        const synchronizeImmediately = immediate || resumedAfterGap;
+        const duration = automatic && hasRendered && !synchronizeImmediately ? 60000 : 0;
         const state = getThemeStateForMinutes(safeMinutes);
         const previousTheme = (_a = root.getAttribute("data-theme")) !== null && _a !== void 0 ? _a : "";
         const wasGrays = previousTheme.startsWith("grays");
@@ -334,6 +341,14 @@ export const cycleThemes = (options = {}) => {
         }
         previousAngles = nextAngles;
         hasRendered = true;
+        if (automatic) {
+            lastAutomaticUpdateAt = now;
+            // Restore the normal automatic duration after an immediate update.
+            if (duration === 0) {
+                getComputedStyle(root).getPropertyValue("--ho");
+                root.style.setProperty("--interpolationDuration", "60000ms");
+            }
+        }
         (_b = options.onTimeUpdate) === null || _b === void 0 ? void 0 : _b.call(options, safeMinutes, !automatic);
     };
     const stopClock = () => {
@@ -390,12 +405,6 @@ export const cycleThemes = (options = {}) => {
             const minutes = getCurrentMinutes();
             // Synchronize immediately when entering Auto.
             applyTime(minutes, true, enteringAuto);
-            if (enteringAuto) {
-                // Force the browser to commit the zero-duration changes before
-                // enabling transitions for subsequent automatic updates.
-                getComputedStyle(root).getPropertyValue("--ho");
-                root.style.setProperty("--interpolationDuration", "60000ms");
-            }
             startClock();
             return (_a = root.getAttribute("data-theme")) !== null && _a !== void 0 ? _a : "natural/auto";
         },
