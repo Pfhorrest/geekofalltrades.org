@@ -118,7 +118,7 @@
       font-size: min(2rem, 4vw);
       letter-spacing: 0.25ch;
       color: white;
-      -webkit-text-fill-color: var(--cm75);
+      -webkit-text-fill-color: var(--cm50);
       -webkit-text-stroke: calc(1em / 8) black;
       paint-order: stroke fill;
       text-shadow:
@@ -126,6 +126,9 @@
         0.025em 0.025em 0.025em #0008,
         0.05em 0.05em 0.05em #0004,
         0.1em 0.1em 0.1em #0002;
+      a:hover {
+        -webkit-text-fill-color: var(--cm60);
+      }
 
       &#email {
         order: -1;
@@ -155,16 +158,13 @@
       -1 * var(--footerHeight) + var(--footerAnchorHeight) + var(--spacing)
     );
 
-    #footerAnchor {
-      order: -100;
+    #footerAnchor,
+    #footerReturn {
       display: flex;
       flex-flow: row nowrap;
       justify-content: space-between;
       gap: var(--spacing);
-      margin-top: calc(-2 * var(--spacing));
-      margin-bottom: calc(-1 * var(--spacing));
       padding: calc(0.5 * var(--spacing)) var(--spacing);
-      border-radius: 0 0 var(--rounding) var(--rounding);
       border: 1pt solid var(--gloss);
       background: var(--white);
       color: var(--cm);
@@ -176,16 +176,44 @@
       box-shadow: 0pt 1pt 1pt var(--shade);
       cursor: pointer;
 
+      // span {
+      //   flex: 1 1 0;
+      //   min-width: 0;
+      //   text-align: center;
+      // }
+
       .decor {
+        // flex: 0 0 0;
         transform: scale(2);
         &::after {
-          content: "⤓";
           color: var(--black);
         }
       }
 
       &:hover {
         opacity: 1;
+      }
+    }
+    #footerAnchor {
+      order: -100;
+      margin-top: calc(-2 * var(--spacing));
+      // margin-bottom: calc(-1 * var(--spacing));
+      border-radius: 0 0 var(--rounding) var(--rounding);
+      .decor {
+        &::after {
+          content: "⤓";
+        }
+      }
+    }
+    #footerReturn {
+      order: 100;
+      // margin-top: calc(-1 * var(--spacing));
+      margin-bottom: calc(-2 * var(--spacing));
+      border-radius: var(--rounding) var(--rounding) 0 0;
+      .decor {
+        &::after {
+          content: "⤒";
+        }
       }
     }
   }

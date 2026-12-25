@@ -1,6 +1,3 @@
-import { getDuration } from "../effects/helpers/helpers";
-import { delay, delayForEvent } from "../effects/helpers/delays";
-
 /**
  * Creates sticky anchor that jumps to the footer
  *
@@ -22,30 +19,58 @@ export const hydrateFooterAnchor = async (): Promise<void> => {
     anchor.title =
       "Scroll to footer for contact information, site controls, and contribution options";
 
-    // To keep scrolling until we really reach the bottom
-    const checkAndScroll = () => {
-      if (
-        !(
-          Math.abs(
-            // Current scroll position
-            window.scrollY -
-              // Distance to bottom
-              (document.documentElement.scrollHeight - window.innerHeight),
-          ) <=
-          2 // Margin of error for rounding on Retina displays
-        )
-      ) {
-        window.scrollTo(0, document.documentElement.scrollHeight);
-        setTimeout(checkAndScroll, 100);
+    const top = footer.appendChild(document.createElement("button"));
+    top.id = "footerReturn";
+    top.innerHTML =
+      "<span class='text'>Return</span>" +
+      "<span class='decor'></span>" +
+      "<span class='text'>To</span>" +
+      "<span class='decor'></span>" +
+      "<span class='text'>Header</span>";
+    top.title = "Scroll to top of page";
+
+    // To keep scrolling until we really reach the bottom/top
+    const checkAndScroll = (to: "top" | "bottom") => {
+      switch (to) {
+        case "top":
+          if (
+            !(
+              Math.abs(
+                // Current scroll position
+                window.scrollY,
+              ) <=
+              2 // Margin of error for rounding on Retina displays
+            )
+          ) {
+            window.scrollTo(0, 0);
+            setTimeout(() => checkAndScroll(to), 100);
+          }
+          break;
+        case "bottom":
+          if (
+            !(
+              Math.abs(
+                // Current scroll position
+                window.scrollY -
+                  // Distance to bottom
+                  (document.documentElement.scrollHeight - window.innerHeight),
+              ) <=
+              2 // Margin of error for rounding on Retina displays
+            )
+          ) {
+            window.scrollTo(0, document.documentElement.scrollHeight);
+            setTimeout(() => checkAndScroll(to), 100);
+          }
       }
     };
 
     // Add event listener
-    anchor.addEventListener("click", checkAndScroll);
+    anchor.addEventListener("click", () => checkAndScroll("bottom"));
+    top.addEventListener("click", () => checkAndScroll("top"));
 
     // Update footer height
     const footerObserver = new ResizeObserver((entries) => {
-      for (let entry of entries) {
+      for (const entry of entries) {
         footer.style.setProperty(
           "--footerHeight",
           `${entry.borderBoxSize[0].blockSize}px`,
@@ -56,7 +81,7 @@ export const hydrateFooterAnchor = async (): Promise<void> => {
 
     // Update anchor height
     const anchorObserver = new ResizeObserver((entries) => {
-      for (let entry of entries) {
+      for (const entry of entries) {
         footer.style.setProperty(
           "--footerAnchorHeight",
           `${entry.borderBoxSize[0].blockSize}px`,

@@ -2795,10 +2795,13 @@ footer p {
   font-size: min(2rem, 4vw);
   letter-spacing: 0.25ch;
   color: white;
-  -webkit-text-fill-color: var(--cm75);
+  -webkit-text-fill-color: var(--cm50);
   -webkit-text-stroke: 0.125em black;
   paint-order: stroke fill;
   text-shadow: 0.0125em 0.0125em 0.0125em #000, 0.025em 0.025em 0.025em rgba(0, 0, 0, 0.5333333333), 0.05em 0.05em 0.05em rgba(0, 0, 0, 0.2666666667), 0.1em 0.1em 0.1em rgba(0, 0, 0, 0.1333333333);
+}
+footer p a:hover {
+  -webkit-text-fill-color: var(--cm60);
 }
 footer p#email {
   order: -1;
@@ -2829,16 +2832,13 @@ footer {
   --footerAnchorHeight: 0;
   bottom: calc(-1 * var(--footerHeight) + var(--footerAnchorHeight) + var(--spacing));
 }
-footer #footerAnchor {
-  order: -100;
+footer #footerAnchor,
+footer #footerReturn {
   display: flex;
   flex-flow: row nowrap;
   justify-content: space-between;
   gap: var(--spacing);
-  margin-top: calc(-2 * var(--spacing));
-  margin-bottom: calc(-1 * var(--spacing));
   padding: calc(0.5 * var(--spacing)) var(--spacing);
-  border-radius: 0 0 var(--rounding) var(--rounding);
   border: 1pt solid var(--gloss);
   background: var(--white);
   color: var(--cm);
@@ -2850,15 +2850,33 @@ footer #footerAnchor {
   box-shadow: 0pt 1pt 1pt var(--shade);
   cursor: pointer;
 }
-footer #footerAnchor .decor {
+footer #footerAnchor .decor,
+footer #footerReturn .decor {
   transform: scale(2);
+}
+footer #footerAnchor .decor::after,
+footer #footerReturn .decor::after {
+  color: var(--black);
+}
+footer #footerAnchor:hover,
+footer #footerReturn:hover {
+  opacity: 1;
+}
+footer #footerAnchor {
+  order: -100;
+  margin-top: calc(-2 * var(--spacing));
+  border-radius: 0 0 var(--rounding) var(--rounding);
 }
 footer #footerAnchor .decor::after {
   content: "⤓";
-  color: var(--black);
 }
-footer #footerAnchor:hover {
-  opacity: 1;
+footer #footerReturn {
+  order: 100;
+  margin-bottom: calc(-2 * var(--spacing));
+  border-radius: var(--rounding) var(--rounding) 0 0;
+}
+footer #footerReturn .decor::after {
+  content: "⤒";
 }
 
 /* Color scheme switcher */
