@@ -3,7 +3,7 @@ import { setPreference } from "../preferences/setPreference";
 const MINUTES_PER_DAY = 24 * 60;
 const TRANSITION_HALF_WINDOW = 24;
 const TRANSITION_LENGTH = TRANSITION_HALF_WINDOW * 2;
-const MAX_AUTOMATIC_UPDATE_GAP = TRANSITION_LENGTH * 60000;
+const MAX_AUTOMATIC_UPDATE_GAP = TRANSITION_HALF_WINDOW * 60_000;
 
 export type ThemeName = "grays" | "cooler" | "natural" | "warmer" | "alien";
 
