@@ -17,9 +17,8 @@
     position: absolute;
     display: inline-block;
     top: 0;
-    height: 2.5em;
-    width: 2.5em;
-    padding: 0.5em;
+    height: 100%;
+    padding: 0 0.5em;
     opacity: 0.25;
     vertical-align: middle;
     background: none;
@@ -36,7 +35,7 @@
     &:not(.submenu) > a::before,
     &.submenu > a > .submenu-toggle:first-child {
       @extend %dropdown-arrow;
-      left: 0em;
+      left: 0.5em;
       margin-right: 0.5em;
       transform: rotate(-90deg);
     }
@@ -44,7 +43,7 @@
     &:not(.submenu) > a::after,
     &.submenu > a > .submenu-toggle:last-child {
       @extend %dropdown-arrow;
-      right: 0em;
+      right: 0.5em;
       margin-left: 0.5em;
       transform: rotate(90deg);
     }
