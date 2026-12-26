@@ -610,7 +610,7 @@ header h1 {
   /* Text shadow also adds a softer touch even when proper stroke is supported */
   text-shadow: 0.0125em 0.0125em 0.0125em #000, 0.025em 0.025em 0.025em rgba(0, 0, 0, 0.5333333333), 0.05em 0.05em 0.05em rgba(0, 0, 0, 0.2666666667), 0.1em 0.1em 0.1em rgba(0, 0, 0, 0.1333333333), var(--sW) var(--sW) var(--sW) var(--sC), 0 var(--sW) var(--sW) var(--sC), calc(-1 * var(--sW)) var(--sW) var(--sW) var(--sC), calc(-1 * var(--sW)) 0 var(--sW) var(--sC), calc(-1 * var(--sW)) calc(-1 * var(--sW)) var(--sW) var(--sC), 0 calc(-1 * var(--sW)) var(--sW) var(--sC), var(--sW) calc(-1 * var(--sW)) var(--sW) var(--sC), var(--sW) 0 var(--sW) var(--sC);
   /* Details for small viewport widths */
-  --flame-scale: 75vw;
+  --flame-scale: 100vw;
   --h1-background-flames-larger-radial-gradient-start-stop-color: var(--white);
   --h1-background-flames-larger-radial-gradient-end-stop-color: var(--skyMist);
   --h1-background-flames-smaller-radial-gradient-start-stop-color: var(--white);
