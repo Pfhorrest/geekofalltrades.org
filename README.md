@@ -60,42 +60,45 @@ This website represents decades of evolution while maintaining core web principl
 
 ```
 geekofalltrades.org/
-├── ___structure/          # PHP structural components (PrevHP)
-│   ├── html.php           # PrevHP core: cascading layout system
-│   ├── http.php           # Dev router (replicates .htaccess)
-│   ├── config.php         # Site-wide configuration variables
-│   └── modules/           # Reusable PHP modules
-├── __scripts/             # TypeScript/JavaScript files
-│   ├── modules/           # Script modules
-│   └── scripts.js         # Main script (compiled)
-├── __styles/              # SCSS/CSS files
-│   ├── modules/           # Style modules
-│   └── styles.css         # Main stylesheet (compiled)
-├── _media/                # Media assets
-│   └── images/            # Image files
-├── photos/                # Photo galleries (not in git, deployed via rsync)
-│   └── process_photos/    # Automated gallery generation tool (its own venv, tests)
-├── scripts/               # Shell scripts backing the watch:*/health:*/snapshot:* etc. npm scripts
-├── [content-dirs]/        # Content directories (e.g., /stories, /essays, etc.)
-│   ├── __head.php         # Page metadata (title, description)
-│   ├── __header.php       # Header content (optional)
-│   ├── __nav.php          # Navigation (optional)
-│   ├── __main.php         # Main page content
-│   ├── __footer.php       # Footer content (optional)
-│   ├── __styles/          # Page-specific styles (optional)
-│   └── __scripts/         # Page-specific scripts (optional)
-├── __head.php             # Root metadata (title, description)
-├── __header.php           # Root header content
-├── __nav.php              # Root navigation
-├── __main.php             # Root page content
-├── __footer.php           # Root footer content
-├── .htaccess              # Apache configuration for routing
-├── composer.json          # composer configuration and scripts
-├── package.json           # npm configuration and scripts
-├── phpdoc.xml             # PHPDoc configuration
-├── phpunit.xml            # PHPUnit configuration
-├── tsconfig.json          # TypeScript configuration
-└── vitest.config.js       # Vitest configuration
+├── _site/                     # Public site document root
+│   ├── ___structure/          # PHP structural components (PrevHP)
+│   │   ├── html.php           # PrevHP core: cascading layout system
+│   │   ├── http.php           # Development router
+│   │   ├── config.php         # Site-wide configuration
+│   │   └── modules/           # Reusable PHP modules
+│   ├── __scripts/             # TypeScript/JavaScript source and output
+│   │   ├── modules/           # Script modules and tests
+│   │   └── scripts.js         # Compiled main script
+│   ├── __styles/              # SCSS source and compiled CSS
+│   │   ├── modules/           # Modular styles
+│   │   └── styles.css         # Compiled main stylesheet
+│   ├── _media/                # Media assets
+│   ├── photos/                # Generated photo galleries
+│   ├── [content-dirs]/        # Content directories
+│   │   ├── __head.php
+│   │   ├── __header.php
+│   │   ├── __nav.php
+│   │   ├── __main.php
+│   │   ├── __footer.php
+│   │   ├── __styles/
+│   │   └── __scripts/
+│   ├── __head.php
+│   ├── __header.php
+│   ├── __nav.php
+│   ├── __main.php
+│   └── __footer.php
+├── process_photos/            # Photo gallery generation tool
+│   ├── tests/
+│   └── requirements.txt
+├── scripts/                   # Development, deployment, and watch scripts
+├── docs/                      # Generated documentation
+├── .htaccess                  # Apache routing configuration
+├── package.json
+├── composer.json
+├── tsconfig.json
+├── phpunit.xml
+├── vitest.config.js
+└── README.md
 ```
 
 ## Local Development Setup
@@ -120,9 +123,9 @@ geekofalltrades.org/
 
    - **PHP** (white): PHP built-in server on `geekofalltrades.local:8000`
    - **NPM** (gray): Runs `npm update` at startup, then once a day for as long as `dev` keeps running
-   - **CODE** (blue): Watches `___structure` and any `__scripts`/`__styles` folders (root-level or per-content-directory). Once things go quiet for a couple of seconds, runs whichever of `test:ts`/`test:php` apply to what changed; only if those pass, compiles whichever of TypeScript/Sass need it (single-pass, not watch mode); then checks the local home page
+   - **CODE** (blue): Watches `site/___structure` and any `__scripts`/`__styles` folders (root-level or per-content-directory). Once things go quiet for a couple of seconds, runs whichever of `test:ts`/`test:php` apply to what changed; only if those pass, compiles whichever of TypeScript/Sass need it (single-pass, not watch mode); then checks the local home page
    - **PAGE** (cyan): Watches `__head.php`, `__main.php`, `__nav.php`, `__header.php`, and `__footer.php` anywhere on the site — these live outside CODE's folders, so the two never overlap. Health-checks the specific page that changed, using that page's own source file so a real PHP error can't be confused with ordinary page content, and validates its HTML with `vnu` if it's installed
-   - **PPP** (green): Watches `photos/process_photos`'s own source (not its venv, caches, or the photos themselves) and runs `test:py` after a couple of seconds of quiet
+   - **PPP** (green): Watches `process_photos`'s own source (not its venv, caches, or the photos themselves) and runs `test:py` after a couple of seconds of quiet
    - **DOCS** (yellow): Watches for new local commits and runs whichever of `document:ts`/`document:sass`/`document:php` match the file types that commit actually touched
    - **STAGE** (red): Watches for new pushes to `origin/main` and runs the full staging deploy automatically (see Deployment below)
    - **PHOTOS** (magenta): Watches `photos/` for new or changed images. Waits for a whole batch export to finish landing (a longer quiet period than CODE/PAGE/PPP, since exports can take a while), then runs the photo processor and syncs the result to staging
@@ -139,7 +142,7 @@ PrevHP is a component-based PHP system inspired by NextJS, but designed to work 
 
 ### How It Works
 
-The core of PrevHP is `___structure/html.php`, which:
+The core of PrevHP is `site/___structure/html.php`, which:
 
 1. **Parses the URL** into segments (e.g., `/graphics/logo/` → `["graphics", "logos"]`)
 2. **Builds breadcrumbs** for each level (e.g., `["/", "/graphics/", "/graphics/logos/"]`)
@@ -214,7 +217,7 @@ Root (/)
 # Forward all non-file, non-__ requests to html.php
 RewriteCond %{REQUEST_URI} !/__
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule .* ___structure/html.php [L]
+RewriteRule .* site/___structure/html.php [L]
 
 # Allow importing .js files without extension in __scripts
 RewriteCond %{REQUEST_FILENAME} !-f
@@ -262,7 +265,7 @@ Production is never touched automatically — this is a deliberate, manual step,
 
 ## Photo Processing System
 
-The `/photos/` directory includes an automated photo gallery generation system (`/photos/process_photos/`) that creates galleries from folder hierarchies using EXIF data, geolocation APIs, and image recognition.
+The project includes an automated photo gallery generation system (`/process_photos/`) that creates galleries from folder hierarchies using EXIF data, geolocation APIs, and image recognition, output into `/photos/`.
 
 ### Features
 
@@ -286,7 +289,7 @@ The `/photos/` directory includes an automated photo gallery generation system (
 
 **Usage:**
 ```bash
-cd photos/process_photos
+cd process_photos
 python -m process_photos
 ```
 or for short
@@ -312,7 +315,7 @@ The script:
 It is recommended to use a venv to locally contain the exact Python version and dependences needed for the photo-processing script:
 
 ```bash
-cd photos/process_photos
+cd process_photos
 rm -rf .venv # If a venv is already set up and may be broken
 python3.11 -m venv .venv
 . .venv/bin/activate
@@ -326,7 +329,7 @@ npm run setup:photos
 
 ## Key Modules
 
-### Gallery Module (`___structure/modules/gallery.php`)
+### Gallery Module (`site/___structure/modules/gallery.php`)
 
 A powerful image gallery generator with automatic discovery and nested gallery support.
 
@@ -386,36 +389,129 @@ echo render_gallery();
 - For directories, uses first found image as thumbnail
 - Automatically counts nested images for "more" links
 
-### Lightbox (`___structure/modules/views/partials/lightbox.php`)
+### Lightbox (`site/___structure/modules/views/partials/lightbox.php`)
 Progressive enhancement: works as regular links without JavaScript, enhanced with overlay and keyboard navigation when JavaScript is enabled. Activated via `?display=filename.jpg` URL parameter.
 
-### Color Scheme System
 
-A sophisticated theming system based on HSL color manipulation with configurable themes.
+### Color Scheme and Theme System
 
-**Configuration** (`__styles/modules/root/colors/colors-config.scss`):
+The site has two independent but complementary appearance systems:
+
+- **Color scheme:** Controls light or dark presentation.
+- **Theme:** Controls the palette of colors used throughout the site.
+
+Both are progressively enhanced: the CSS provides the initial appearance, while JavaScript adds interactive controls and persistent preferences.
+
+#### Color Schemes
+
+The color scheme system supports:
+
+- `light`: Forces the light color scheme.
+- `dark`: Forces the dark color scheme.
+- Automatic: Follows the operating system's `prefers-color-scheme` preference.
+
+The color scheme can be changed independently of the selected theme. The automatic setting removes the explicit preference so the operating system preference takes effect again.
+
+#### Built-in Themes
+
+Five themes are available:
+
+- `natural` (default): Green-based palette.
+- `warmer`: Yellow-orange-based palette.
+- `cooler`: Blue-based palette.
+- `alien`: Magenta-based palette.
+- `grays`: Desaturated palette.
+
+The themes share a common system of CSS custom properties, with theme-specific endpoint values defined in SCSS.
+
+#### Automatic Time-of-Day Cycling
+
+The `Auto` theme mode selects a palette based on local time, gradually changing throughout the day:
+
+| Time | Theme |
+|---|---|
+| Midnight–3 AM | Cooler |
+| 3 AM–9 AM | Alien |
+| 9 AM–Noon | Cooler |
+| Noon–3 PM | Natural |
+| 3 PM–9 PM | Warmer |
+| 9 PM–Midnight | Natural |
+
+Transitions are centered around six times of day:
+
+- Midnight: Natural → Cooler
+- 3:12 AM: Cooler → Alien
+- 8:48 AM: Alien → Cooler
+- Noon: Cooler → Natural
+- 3:12 PM: Natural → Warmer
+- 8:48 PM: Warmer → Natural
+
+Each transition has a 48-minute window, centered on its transition time. During that window, the discrete theme is `grays`, while the underlying colors are interpolated between the two surrounding themes.
+
+This creates a brief grayscale interval between palettes rather than an abrupt change from one fully saturated theme to another.
+
+#### Continuous Theme Preview
+
+The footer's time-of-day slider previews the theme at any time of day. It uses the same theme schedule and interpolation logic as automatic mode, but updates immediately as the slider moves.
+
+Selecting a fixed theme disables automatic cycling. Selecting `Auto` synchronizes the theme with the current local time again.
+
+#### CSS Custom Property Interpolation
+
+The theme system uses CSS custom properties to separate theme endpoints from the values currently used by the page.
+
+Properties following the `--property-theme` naming convention provide the endpoint values used by the TypeScript theme cycler. For example:
+
 ```scss
-// Primary color variables
---hm: 120;    // Main hue (0-360)
---hs: 60;     // Hue separation for complementary colors
---sm: 50%;    // Main saturation
---lmo: 75%;   // Main lightness offset (contrast from background)
+--ho-natural-theme: 0deg;
+--ho-warmer-theme: -75deg;
+--ho-cooler-theme: 75deg;
+--ho-alien-theme: 180deg;
 ```
 
-**Built-in Themes:**
-- `natural` (default): Green-based (hue 120°) with 60° separation
-- `warmer`: Yellow-orange-based (hue 45°) with 15° separation
-- `cooler`: Blue-azure-based (hue 195°) with 15° separation
-- `alien`: Magenta-based (hue 300°) with negative separation
-- `grays`: Desaturated version (saturation 0%)
+The cycler discovers these endpoint declarations from computed root styles and interpolates the corresponding underlying properties.
 
-**How it works:**
-- Base colors defined in HSL with CSS custom properties
-- Secondary colors automatically calculated from primary hues (`colors-calc.scss`)
-- JavaScript hydration enables theme switcher in footer
-- Respects `prefers-color-scheme` media query
-- Persists user preference in localStorage
-- All themes derive from the same mathematical relationships
+Registered CSS custom properties (`@property`) allow the browser to interpolate values that would otherwise be discrete:
+
+- Angles are interpolated along the shortest path around the hue circle.
+- Colors are mixed in Oklab.
+- Compatible numeric CSS values are interpolated using `calc()`.
+- Unsupported or incompatible values are left to their stylesheet-defined values.
+
+Angle properties retain continuity across the 0°/360° boundary by choosing equivalent angles nearest to their previous values.
+
+#### Header and Footer Gradients
+
+The header and footer have additional theme-specific sea and sky palettes.
+
+Their hue and saturation properties are independently registered and transitioned, allowing the gradients to animate smoothly along with the rest of the theme.
+
+During transitions into grayscale, saturation is removed before the hue changes. During transitions out of grayscale, the hue changes first and saturation returns afterward. This avoids visible hue shifts while the colors are becoming or ceasing to be grayscale.
+
+The theme cycler normally transitions automatic updates over one minute. If the page has been suspended or otherwise misses an update for longer than the transition interval, it synchronizes immediately to the current time rather than animating through a potentially large stale change.
+
+#### SVG Theming
+
+External SVGs used as CSS background, mask, and list-style images can be recolored to match the active theme.
+
+The `themeCssSvg` module:
+
+- Fetches and transforms external SVG source.
+- Replaces eligible literal SVG colors with generated CSS custom properties.
+- Preserves original SVG colors as defaults.
+- Allows the consuming element's custom properties to override those defaults.
+- Refreshes registered SVGs when the theme, color scheme, relevant styles, or viewport changes.
+- Reuses fetched SVG source when the same asset is used by multiple targets.
+
+Authored CSS image declarations are preferred when available, preserving `var()` references in other layers such as gradients. This allows ordinary CSS transitions to continue working even when an SVG layer is transformed into a data URL.
+
+#### Preferences and Hydration
+
+The footer's color controls are created by `hydrateColorSwitcher()` when a footer is present.
+
+The user's selected color scheme and theme are persisted independently in `localStorage`. The theme cycler also reports time updates to the slider and its accompanying output label.
+
+Without JavaScript, the CSS-defined default appearance remains available; the interactive controls and automatic time-based behavior are progressive enhancements.
 
 ## Design System
 
@@ -537,28 +633,15 @@ The generated documentation will be created in the `docs/` directory and can be 
 
 `npm run watch:docs` (included in `npm run dev`) runs these automatically whenever you commit, scoped to whichever of PHP/SCSS/TypeScript that commit actually touched.
 
+
 ## Testing Setup
 
-This project includes testing setups for **PHP**, **JavaScript**, and **Python**.
+The project includes automated testing for **PHP**, **TypeScript/JavaScript**, and **Python**.
 
 ### PHP
 
-- **Test runner:** `phpunit`
-- **Test location:** `___structure/tests/`
-- **Dummy test:** `DummyTest.php`
-
-```php
-<?php
-use PHPUnit\Framework\TestCase;
-
-class DummyTest extends TestCase
-{
-    public function testAlwaysPasses(): void
-    {
-        $this->assertTrue(true);
-    }
-}
-```
+- **Test runner:** PHPUnit
+- **Test location:** `_site/___structure/tests/`
 
 Run PHP tests:
 
@@ -566,39 +649,27 @@ Run PHP tests:
 npm run test:php
 ```
 
-This vacuous test ensures PHPUnit runs and exits cleanly.
-
 ### JavaScript / TypeScript
 
-- **Test runner:** `Vitest`
-- **Test location:** `__scripts/`
-- **Dummy test:** `dummy.test.ts`
+- **Test runner:** Vitest
+- **Test location:** `_site/__scripts/`
+- **Test files:** `*.test.ts` and `*.test.js`
 
-```typescript
-import { describe, it, expect } from 'vitest'
-
-describe('dummy test suite', () => {
-  it('always passes', () => {
-    expect(true).toBe(true)
-  })
-})
-```
-
-Run JS/TS tests:
+Run TypeScript tests:
 
 ```bash
 npm run test:ts
 ```
 
-Ensure the `package.json` script uses non-watch mode:
+This runs Vitest once, with V8 coverage reporting enabled. The report includes statement, branch, function, and line coverage.
 
-```json
-"scripts": {
-  "test:ts": "vitest --run"
-}
+DOM-dependent tests use jsdom where appropriate:
+
+```typescript
+// @vitest-environment jsdom
 ```
 
-This ensures Vitest runs once and exits immediately, even with no real tests.
+Tests should exercise behavior as well as pure helper functions where practical. For example, the color theme tests cover both the time-to-theme calculations and the browser-facing theme cycler, including its CSS custom property handling, transitions, timers, and cleanup.
 
 ### Python
 
@@ -678,8 +749,8 @@ npm run serve:php                      # Start PHP development server only
 
 npm run watch:code                     # Watch ___structure/__scripts/__styles: test, compile, local health check
 npm run watch:pages                    # Watch page content files: health-check + HTML-validate the page that changed
-npm run watch:ppp                      # Watch photos/process_photos's own source, run test:py
-npm run watch:docs                     # Watch for new commits, run autodoc for whatever file types changed
+npm run watch:ppp                      # Watch process_photos's own source, run test:py
+npm run watch:docs                     # Watch for new commits, run autodoc for whatever supported file types changed
 npm run watch:npm                      # Run npm update at startup and once a day thereafter
 npm run watch:stage                    # Watch for new pushes to origin/main, run the safe staging deploy
 
