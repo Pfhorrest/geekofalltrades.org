@@ -1115,8 +1115,9 @@ header nav > ul li:has(ul):not(.submenu) > a::after, header nav > ul li:has(ul).
   position: absolute;
   display: inline-block;
   top: 0;
-  height: 100%;
-  padding: 0 0.5em;
+  height: 2.5em;
+  width: 2.5em;
+  padding: 0.5em;
   opacity: 0.25;
   vertical-align: middle;
   background: none;
@@ -1131,7 +1132,7 @@ header nav > ul li:has(ul) {
   /* Rotate the left one counter-clockwise by default */
 }
 header nav > ul li:has(ul):not(.submenu) > a::before, header nav > ul li:has(ul).submenu > a > .submenu-toggle:first-child {
-  left: 0.5em;
+  left: 0em;
   margin-right: 0.5em;
   transform: rotate(-90deg);
 }
@@ -1139,7 +1140,7 @@ header nav > ul li:has(ul) {
   /* Rotate the right one clockwise by default */
 }
 header nav > ul li:has(ul):not(.submenu) > a::after, header nav > ul li:has(ul).submenu > a > .submenu-toggle:last-child {
-  right: 0.5em;
+  right: 0em;
   margin-left: 0.5em;
   transform: rotate(90deg);
 }
