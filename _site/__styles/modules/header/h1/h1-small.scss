@@ -13,6 +13,36 @@
 ///  - Overrides for larger viewport widths
 
 @mixin h1-small {
+  --flame-scale: 75vw;
+  --h1-background-flames-larger-radial-gradient-start-stop-color: var(--white);
+  --h1-background-flames-larger-radial-gradient-end-stop-color: var(--skyMist);
+  --h1-background-flames-smaller-radial-gradient-start-stop-color: var(--white);
+  --h1-background-flames-smaller-radial-gradient-end-stop-color: var(--skyMist);
+  background:
+    no-repeat center url("/_media/images/flames-larger.svg"),
+    no-repeat center url("/_media/images/flames-smaller.svg"),
+    no-repeat center url("/_media/images/flames-larger.svg"),
+    no-repeat center url("/_media/images/flames-smaller.svg"),
+    radial-gradient(
+      circle farthest-side,
+      var(--skyMist) 0%,
+      transparent calc(var(--flame-scale) / 27)
+    ),
+    linear-gradient(
+      to bottom,
+      var(--skyColor3) 0%,
+      var(--skyColor1) 37.5%,
+      var(--skyMist) 48%,
+      var(--white) 50%,
+      var(--seaMist) 52%,
+      var(--seaColor1) 62.5%,
+      var(--seaColor3) 100%
+    );
+  background-size:
+    calc(var(--flame-scale) / 3), calc(var(--flame-scale) / 3),
+    var(--flame-scale), var(--flame-scale), auto, auto;
+  background-blend-mode: overlay, overlay, overlay, overlay, hard-light, normal;
+
   /* Places the logo in a ::before pseudo-element */
   &::before {
     content: "";

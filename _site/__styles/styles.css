@@ -272,7 +272,7 @@
 }
 :root {
   /* Colors variables for header and footer */
-  transition: all var(--interpolationDuration) linear, --ho var(--interpolationDuration) linear, --hs var(--interpolationDuration) linear, --sm var(--interpolationDuration) linear, --smss var(--interpolationDuration) linear var(--interpolationSaturationDelay), --skyHue3 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue3 var(--interpolationDuration) linear var(--interpolationHueDelay);
+  transition: --ho var(--interpolationDuration) linear, --hs var(--interpolationDuration) linear, --sm var(--interpolationDuration) linear, --smss var(--interpolationDuration) linear var(--interpolationSaturationDelay), --skyHue3 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --skyHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue1 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue2 var(--interpolationDuration) linear var(--interpolationHueDelay), --seaHue3 var(--interpolationDuration) linear var(--interpolationHueDelay);
 }
 @property --smss {
   syntax: "<percentage>";
@@ -610,6 +610,14 @@ header h1 {
   /* Text shadow also adds a softer touch even when proper stroke is supported */
   text-shadow: 0.0125em 0.0125em 0.0125em #000, 0.025em 0.025em 0.025em rgba(0, 0, 0, 0.5333333333), 0.05em 0.05em 0.05em rgba(0, 0, 0, 0.2666666667), 0.1em 0.1em 0.1em rgba(0, 0, 0, 0.1333333333), var(--sW) var(--sW) var(--sW) var(--sC), 0 var(--sW) var(--sW) var(--sC), calc(-1 * var(--sW)) var(--sW) var(--sW) var(--sC), calc(-1 * var(--sW)) 0 var(--sW) var(--sC), calc(-1 * var(--sW)) calc(-1 * var(--sW)) var(--sW) var(--sC), 0 calc(-1 * var(--sW)) var(--sW) var(--sC), var(--sW) calc(-1 * var(--sW)) var(--sW) var(--sC), var(--sW) 0 var(--sW) var(--sC);
   /* Details for small viewport widths */
+  --flame-scale: 75vw;
+  --h1-background-flames-larger-radial-gradient-start-stop-color: var(--white);
+  --h1-background-flames-larger-radial-gradient-end-stop-color: var(--skyMist);
+  --h1-background-flames-smaller-radial-gradient-start-stop-color: var(--white);
+  --h1-background-flames-smaller-radial-gradient-end-stop-color: var(--skyMist);
+  background: no-repeat center url("/_media/images/flames-larger.svg"), no-repeat center url("/_media/images/flames-smaller.svg"), no-repeat center url("/_media/images/flames-larger.svg"), no-repeat center url("/_media/images/flames-smaller.svg"), radial-gradient(circle farthest-side, var(--skyMist) 0%, transparent calc(var(--flame-scale) / 27)), linear-gradient(to bottom, var(--skyColor3) 0%, var(--skyColor1) 37.5%, var(--skyMist) 48%, var(--white) 50%, var(--seaMist) 52%, var(--seaColor1) 62.5%, var(--seaColor3) 100%);
+  background-size: calc(var(--flame-scale) / 3), calc(var(--flame-scale) / 3), var(--flame-scale), var(--flame-scale), auto, auto;
+  background-blend-mode: overlay, overlay, overlay, overlay, hard-light, normal;
   /* Places the logo in a ::before pseudo-element */
 }
 header h1::before {
@@ -2795,13 +2803,13 @@ footer p {
   font-size: min(2rem, 4vw);
   letter-spacing: 0.25ch;
   color: white;
-  -webkit-text-fill-color: var(--cm50);
+  -webkit-text-fill-color: hsl(from var(--cm) h s 62.5%);
   -webkit-text-stroke: 0.125em black;
   paint-order: stroke fill;
   text-shadow: 0.0125em 0.0125em 0.0125em #000, 0.025em 0.025em 0.025em rgba(0, 0, 0, 0.5333333333), 0.05em 0.05em 0.05em rgba(0, 0, 0, 0.2666666667), 0.1em 0.1em 0.1em rgba(0, 0, 0, 0.1333333333);
 }
 footer p a:hover {
-  -webkit-text-fill-color: var(--cm60);
+  -webkit-text-fill-color: hsl(from var(--cm) h s 75%);
 }
 footer p#email {
   order: -1;

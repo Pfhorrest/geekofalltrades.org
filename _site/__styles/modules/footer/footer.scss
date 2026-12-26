@@ -118,7 +118,7 @@
       font-size: min(2rem, 4vw);
       letter-spacing: 0.25ch;
       color: white;
-      -webkit-text-fill-color: var(--cm50);
+      -webkit-text-fill-color: hsl(from var(--cm) h s 62.5%);
       -webkit-text-stroke: calc(1em / 8) black;
       paint-order: stroke fill;
       text-shadow:
@@ -127,7 +127,7 @@
         0.05em 0.05em 0.05em #0004,
         0.1em 0.1em 0.1em #0002;
       a:hover {
-        -webkit-text-fill-color: var(--cm60);
+        -webkit-text-fill-color: hsl(from var(--cm) h s 75%);
       }
 
       &#email {
