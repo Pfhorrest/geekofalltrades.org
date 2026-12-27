@@ -204,6 +204,7 @@
     &::before {
       width: 3em;
       height: 3em;
+      transform: scale(1);
     }
 
     /* Hide the hamburger menu (previously set in this ::after pseudo-element) */
