@@ -611,7 +611,7 @@ header h1 {
   text-shadow: 0.0125em 0.0125em 0.0125em #000, 0.025em 0.025em 0.025em rgba(0, 0, 0, 0.5333333333), 0.05em 0.05em 0.05em rgba(0, 0, 0, 0.2666666667), 0.1em 0.1em 0.1em rgba(0, 0, 0, 0.1333333333), var(--sW) var(--sW) var(--sW) var(--sC), 0 var(--sW) var(--sW) var(--sC), calc(-1 * var(--sW)) var(--sW) var(--sW) var(--sC), calc(-1 * var(--sW)) 0 var(--sW) var(--sC), calc(-1 * var(--sW)) calc(-1 * var(--sW)) var(--sW) var(--sC), 0 calc(-1 * var(--sW)) var(--sW) var(--sC), var(--sW) calc(-1 * var(--sW)) var(--sW) var(--sC), var(--sW) 0 var(--sW) var(--sC);
   /* Details for small viewport widths */
   --flame-scale: 100vw;
-  background: no-repeat center url("/_media/images/flames-larger.svg"), no-repeat center url("/_media/images/flames-smaller.svg"), no-repeat center url("/_media/images/flames-larger.svg"), no-repeat center url("/_media/images/flames-smaller.svg"), radial-gradient(circle farthest-side, var(--white) 0%, transparent calc(var(--flame-scale) / 27)), linear-gradient(to bottom, var(--skyColor3) 0%, var(--skyColor1) 37.5%, var(--skyMist) 48%, var(--white) 50%, var(--seaMist) 52%, var(--seaColor1) 62.5%, var(--seaColor3) 100%);
+  background: no-repeat center url("/_media/images/flames-larger.svg"), no-repeat center url("/_media/images/flames-smaller.svg"), no-repeat center url("/_media/images/flames-larger.svg"), no-repeat center url("/_media/images/flames-smaller.svg"), radial-gradient(circle farthest-side, var(--white) 0%, transparent calc(var(--flame-scale) / 27)), linear-gradient(to bottom, var(--cloudLight) 0%, var(--skyColor1) 37.5%, var(--skyMist) 48%, var(--white) 50%, var(--seaMist) 52%, var(--seaColor1) 62.5%, var(--swellLight) 100%);
   background-size: calc(var(--flame-scale) / 3), calc(var(--flame-scale) / 3), var(--flame-scale), var(--flame-scale), auto, auto;
   background-blend-mode: overlay, overlay, overlay, overlay, overlay, normal;
   /* Places the logo in a ::before pseudo-element */
@@ -645,10 +645,14 @@ header h1 {
 @media (prefers-color-scheme: light) {
   header h1::after {
     filter: none;
+    mix-blend-mode: hard-light;
+    opacity: 0.5;
   }
 }
 header h1[data-color-scheme=light]::after, html[data-color-scheme=light] header h1::after {
   filter: none;
+  mix-blend-mode: hard-light;
+  opacity: 0.5;
 }
 header h1 {
   /* In dark mode, it's inverted
@@ -657,10 +661,14 @@ header h1 {
 @media (prefers-color-scheme: dark) {
   header h1::after {
     filter: invert(1);
+    mix-blend-mode: plus-lighter;
+    opacity: 0.75;
   }
 }
 header h1[data-color-scheme=dark]::after, html[data-color-scheme=dark] header h1::after {
   filter: invert(1);
+  mix-blend-mode: plus-lighter;
+  opacity: 0.75;
 }
 header h1 {
   /* Makes different spans of text all equal sizes as each other */
@@ -688,6 +696,29 @@ header h1 {
 }
 header h1 > span:first-of-type {
   display: none;
+}
+header h1 > span:last-of-type::before, header h1 > span:last-of-type::after {
+  content: "";
+  display: block;
+  position: absolute;
+  height: 0.75rem;
+  flex-shrink: 0;
+  mix-blend-mode: plus-lighter;
+  background-size: contain;
+  background-repeat: repeat;
+  background-position-x: center;
+  background-position-y: center;
+  opacity: 0.75;
+  left: 4rem;
+  right: 4rem;
+}
+header h1 > span:last-of-type::before {
+  background-image: url("/_media/images/script-fc.svg");
+  top: 0.5rem;
+}
+header h1 > span:last-of-type::after {
+  background-image: url("/_media/images/script-goat.svg");
+  bottom: 0.5rem;
 }
 header h1 {
   /* Overrides for large viewport widths */
