@@ -798,7 +798,7 @@ header h1 {
     /* Custom script decorations above and below them */
     position: relative;
   }
-  header h1 > span::before, header h1 > span::after {
+  header h1 > span:first-of-type::before, header h1 > span:first-of-type::after, header h1 > span:last-of-type::before, header h1 > span:last-of-type::after {
     content: "";
     display: block;
     position: absolute;

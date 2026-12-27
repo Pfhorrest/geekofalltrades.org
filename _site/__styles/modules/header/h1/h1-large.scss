@@ -221,21 +221,24 @@
       }
       /* Custom script decorations above and below them */
       position: relative;
-      &::before,
-      &::after {
-        content: "";
-        display: block;
-        position: absolute;
-        height: 0.75em;
-        flex-shrink: 0;
-        mix-blend-mode: color-dodge;
-        right: calc(var(--spacing) * 2);
-        left: calc(var(--spacing) * 2);
-        background-size: contain;
-        background-repeat: no-repeat;
-        background-position-x: center;
-        background-position-y: center;
-        opacity: 0.5;
+      &:first-of-type,
+      &:last-of-type {
+        &::before,
+        &::after {
+          content: "";
+          display: block;
+          position: absolute;
+          height: 0.75em;
+          flex-shrink: 0;
+          mix-blend-mode: color-dodge;
+          right: calc(var(--spacing) * 2);
+          left: calc(var(--spacing) * 2);
+          background-size: contain;
+          background-repeat: no-repeat;
+          background-position-x: center;
+          background-position-y: center;
+          opacity: 0.5;
+        }
       }
       --script-translate: calc(2 * 100% / 3);
       &:first-of-type::before {
