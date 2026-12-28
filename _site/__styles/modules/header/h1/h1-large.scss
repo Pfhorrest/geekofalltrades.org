@@ -193,12 +193,12 @@
       animation-timing-function: cubic-bezier(0, 0, 1, 0.75);
     }
     /* Borders and shadows to create windowframe effect */
-    padding: 1vw;
+    padding: 1cqw;
     border: 0.5rem solid black;
-    border-radius: 6.25vw 6.25vw 0 0;
+    border-radius: 6.25cqw 6.25cqw 0 0;
     box-shadow:
-      inset 0 0 0.5vw 0 #0008,
-      inset 0 0 0 0.5vw #000c;
+      inset 0 0 0.5cqw 0 #0008,
+      inset 0 0 0 0.5cqw #000c;
 
     /* Scale up the logo (previously set in this ::before pseudo-element) */
     &::before {
