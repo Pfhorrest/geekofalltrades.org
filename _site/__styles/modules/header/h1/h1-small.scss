@@ -30,13 +30,19 @@
     ),
     linear-gradient(
       to bottom,
-      var(--cloudLight) 0%,
+      var(--skyColor3) 0%,
+      var(--cloudColor) 0.375rem,
+      var(--cloudLight) 0.5rem,
+      var(--skyColor2) 0.875rem,
       var(--skyColor1) 37.5%,
-      var(--skyMist) 48%,
+      var(--skyMist) calc(50% - 1pt),
       var(--white) 50%,
-      var(--seaMist) 52%,
+      var(--seaMist) calc(50% + 1pt),
       var(--seaColor1) 62.5%,
-      var(--swellLight) 100%
+      var(--seaColor2) calc(100% - 0.875rem),
+      var(--swellLight) calc(100% - 0.5rem),
+      var(--swellColor) calc(100% - 0.375rem),
+      var(--seaColor3) 100%
     );
   background-size:
     calc(var(--flame-scale) / 3), calc(var(--flame-scale) / 3),
