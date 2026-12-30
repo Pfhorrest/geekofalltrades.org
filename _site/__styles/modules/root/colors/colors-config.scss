@@ -9,9 +9,6 @@
 
 @mixin colors-config {
   & {
-    --interpolationHueDelay: 0ms;
-    --interpolationSaturationDelay: 0ms;
-
     // Hue
     --hd: 120deg; // Default main hue
     @at-root {
@@ -101,14 +98,13 @@
     --hs: var(--hs-alien-theme); // Hue separation
   }
 
-  --sm-grays-theme: 0%; // Main saturation for grays themes
   &[data-theme^="grays"] {
     // Hue
     --ho: var(--ho-natural-theme); // Hue offset
     --hs: var(--hs-natural-theme); // Hue separation
 
     // Saturation
-    --sm: var(--sm-grays-theme);
+    --sm: 0%;
     hr {
       filter: grayscale(1) drop-shadow(0 2pt 1pt var(--shade));
     }

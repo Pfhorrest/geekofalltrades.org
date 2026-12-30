@@ -3,7 +3,7 @@ import { setPreference } from "../preferences/setPreference";
 const MINUTES_PER_DAY = 24 * 60;
 const TRANSITION_HALF_WINDOW = 24;
 const TRANSITION_LENGTH = TRANSITION_HALF_WINDOW * 2;
-const MAX_AUTOMATIC_UPDATE_GAP = TRANSITION_HALF_WINDOW * 60_000;
+const MAX_AUTOMATIC_UPDATE_GAP = TRANSITION_HALF_WINDOW;
 
 export type ThemeName = "grays" | "cooler" | "natural" | "warmer" | "alien";
 
@@ -99,6 +99,7 @@ type ThemeTokenMap = Map<string, ThemeTokenValues>;
 interface InterpolatedValue {
   value: string;
   angle?: number;
+  instant?: boolean;
 }
 
 interface CycleThemesOptions {
@@ -172,10 +173,8 @@ const getThemeTokenValues = (styles: CSSStyleDeclaration): ThemeTokenMap => {
       const property = name.slice(0, -suffix.length);
       const value = styles.getPropertyValue(name).trim();
 
-      if (!value) break;
-
       const endpoints = values.get(property) ?? {};
-      endpoints[theme] = value;
+      endpoints[theme] = value || "midpoint";
       values.set(property, endpoints);
 
       break;
@@ -251,10 +250,34 @@ const interpolateThemeTokens = (
   const results = new Map<string, InterpolatedValue>();
 
   for (const [property, endpoints] of tokens) {
-    const from = endpoints[state.from];
-    const to = endpoints[state.to];
+    let from = endpoints[state.from];
+    let to = endpoints[state.to];
+    let progress = state.progress;
+    let midpointSwitch = false;
 
     if (from === undefined || to === undefined) continue;
+
+    const gray = endpoints.grays;
+
+    if (state.theme === "grays" && gray !== undefined) {
+      if (gray === "midpoint") {
+        midpointSwitch = progress >= 0.5;
+
+        if (midpointSwitch) {
+          from = to;
+        } else {
+          to = from;
+        }
+
+        progress = 0;
+      } else if (progress < 0.5) {
+        to = gray;
+        progress *= 2;
+      } else {
+        from = gray;
+        progress = (progress - 0.5) * 2;
+      }
+    }
 
     const syntax = syntaxes.get(property) ?? "";
 
@@ -262,11 +285,10 @@ const interpolateThemeTokens = (
       const fromAngle = parseAngle(from);
       const toAngle = parseAngle(to);
 
-      // Circular interpolation requires concrete angle values.
       if (fromAngle === null || toAngle === null) continue;
 
       const difference = shortestAngleDifference(fromAngle, toAngle);
-      let angle = fromAngle + difference * state.progress;
+      let angle = fromAngle + difference * progress;
 
       const previous = previousAngles.get(property);
 
@@ -277,14 +299,15 @@ const interpolateThemeTokens = (
       results.set(property, {
         value: `${formatNumber(angle)}deg`,
         angle,
+        instant: midpointSwitch,
       });
 
       continue;
     }
 
     if (syntax.includes("<color>")) {
-      const fromWeight = 100 * (1 - state.progress);
-      const toWeight = 100 * state.progress;
+      const fromWeight = 100 * (1 - progress);
+      const toWeight = 100 * progress;
 
       results.set(property, {
         value:
@@ -295,21 +318,18 @@ const interpolateThemeTokens = (
       continue;
     }
 
-    // Other numeric CSS types are interpolated linearly by CSS itself.
-    // This permits compatible values such as 2rem and 30px to be mixed.
     if (!isNumericCssValue(from) || !isNumericCssValue(to)) continue;
 
     const value =
-      state.from === state.to
+      from === to
         ? from
-        : `calc(${from} + (${to} - ${from}) * ${formatNumber(state.progress)})`;
+        : `calc(${from} + (${to} - ${from}) * ${formatNumber(progress)})`;
 
     results.set(property, { value });
   }
 
   return results;
 };
-
 /**
  * Automatically cycles themes, or accepts a manually selected time preview.
  */
@@ -339,8 +359,7 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
 
   const interpolationTimingProperties = [
     "--interpolationDuration",
-    "--interpolationHueDelay",
-    "--interpolationSaturationDelay",
+    "--interpolationDurationMidpoint",
   ] as const;
 
   const originalInterpolationTiming = new Map(
@@ -386,8 +405,7 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
   const clearManagedProperties = () => {
     // Make a manually selected theme take effect immediately.
     root.style.setProperty("--interpolationDuration", "0ms");
-    root.style.setProperty("--interpolationHueDelay", "0ms");
-    root.style.setProperty("--interpolationSaturationDelay", "0ms");
+    root.style.setProperty("--interpolationDurationMidpoint", "0ms");
 
     for (const property of managedProperties) {
       restoreInlineValue(property);
@@ -416,7 +434,7 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
     const resumedAfterGap =
       automatic &&
       lastAutomaticUpdateAt !== null &&
-      now - lastAutomaticUpdateAt > MAX_AUTOMATIC_UPDATE_GAP;
+      now - lastAutomaticUpdateAt > MAX_AUTOMATIC_UPDATE_GAP * 60_000;
 
     const synchronizeImmediately = immediate || resumedAfterGap;
 
@@ -425,29 +443,8 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
 
     const state = getThemeStateForMinutes(safeMinutes);
 
-    const previousTheme = root.getAttribute("data-theme") ?? "";
-    const wasGrays = previousTheme.startsWith("grays");
-    const willBeGrays = state.theme === "grays";
-
-    let hueDelay = 0;
-    let saturationDelay = 0;
-
-    if (automatic && duration > 0) {
-      if (!wasGrays && willBeGrays) {
-        // Entering grays: saturation first, hues second.
-        hueDelay = duration;
-      } else if (wasGrays && !willBeGrays) {
-        // Leaving grays: hues first, saturation second.
-        saturationDelay = duration;
-      }
-    }
-
     root.style.setProperty("--interpolationDuration", `${duration}ms`);
-    root.style.setProperty("--interpolationHueDelay", `${hueDelay}ms`);
-    root.style.setProperty(
-      "--interpolationSaturationDelay",
-      `${saturationDelay}ms`,
-    );
+    root.style.setProperty("--interpolationDurationMidpoint", `${duration}ms`);
 
     const themeAttribute = automatic ? `${state.theme}/auto` : state.theme;
 
@@ -466,6 +463,14 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
       syntaxes,
       previousAngles,
     );
+
+    const instantHueSwitch = [...targets.values()].some(
+      (target) => target.angle !== undefined && target.instant,
+    );
+
+    if (instantHueSwitch) {
+      root.style.setProperty("--interpolationDurationMidpoint", "0ms");
+    }
 
     // If a property no longer has both required endpoints, restore its
     // stylesheet-defined value rather than leaving a stale inline value.
@@ -495,6 +500,14 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
     previousAngles = nextAngles;
     hasRendered = true;
 
+    if (instantHueSwitch) {
+      getComputedStyle(root).getPropertyValue("--ho");
+      root.style.setProperty(
+        "--interpolationDurationMidpoint",
+        `${duration}ms`,
+      );
+    }
+
     if (automatic) {
       lastAutomaticUpdateAt = now;
 
@@ -502,6 +515,7 @@ export const cycleThemes = (options: CycleThemesOptions = {}): ThemeCycler => {
       if (duration === 0) {
         getComputedStyle(root).getPropertyValue("--ho");
         root.style.setProperty("--interpolationDuration", "60000ms");
+        root.style.setProperty("--interpolationDurationMidpoint", "60000ms");
       }
     }
 

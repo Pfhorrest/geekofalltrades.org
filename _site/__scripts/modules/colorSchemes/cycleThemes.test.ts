@@ -8,7 +8,6 @@ import {
 } from "./cycleThemes";
 
 const MINUTE = 60_000;
-const TRANSITION_LENGTH_MS = 48 * MINUTE;
 
 type ComputedValues = Record<string, string>;
 
@@ -356,16 +355,6 @@ describe("cycleThemes", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe(
       "grays/auto",
     );
-    expect(
-      document.documentElement.style.getPropertyValue(
-        "--interpolationHueDelay",
-      ),
-    ).toBe("60000ms");
-    expect(
-      document.documentElement.style.getPropertyValue(
-        "--interpolationSaturationDelay",
-      ),
-    ).toBe("0ms");
 
     // Continue with ordinary one-minute updates until the gray window ends.
     // Each update is well within the long-gap threshold.
@@ -377,16 +366,6 @@ describe("cycleThemes", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe(
       "cooler/auto",
     );
-    expect(
-      document.documentElement.style.getPropertyValue(
-        "--interpolationHueDelay",
-      ),
-    ).toBe("0ms");
-    expect(
-      document.documentElement.style.getPropertyValue(
-        "--interpolationSaturationDelay",
-      ),
-    ).toBe("60000ms");
 
     cycler.stop();
   });
@@ -396,7 +375,7 @@ describe("cycleThemes", () => {
     const cycler = cycleThemes();
     const setProperty = vi.spyOn(document.documentElement.style, "setProperty");
 
-    vi.setSystemTime(new Date(Date.now() + TRANSITION_LENGTH_MS));
+    vi.setSystemTime(new Date(Date.now() + 24 * MINUTE));
     clock.runTimeout();
 
     const durationWrites = (
@@ -420,7 +399,7 @@ describe("cycleThemes", () => {
 
     // Simulate a suspended tab: wall-clock time advances, but its pending
     // timeout callback has not run until now.
-    vi.setSystemTime(new Date(Date.now() + TRANSITION_LENGTH_MS + 1));
+    vi.setSystemTime(new Date(Date.now() + 25 * MINUTE));
     clock.runTimeout();
 
     const durationWrites = (
@@ -497,8 +476,6 @@ describe("cycleThemes", () => {
     const root = document.documentElement;
     root.setAttribute("data-theme", "natural");
     root.style.setProperty("--interpolationDuration", "250ms", "important");
-    root.style.setProperty("--interpolationHueDelay", "125ms");
-    root.style.setProperty("--interpolationSaturationDelay", "75ms");
     root.style.setProperty("--sample", "original", "important");
     computedValues = {
       "--sample-natural-theme": "1px",
@@ -519,11 +496,195 @@ describe("cycleThemes", () => {
     expect(root.style.getPropertyPriority("--interpolationDuration")).toBe(
       "important",
     );
-    expect(root.style.getPropertyValue("--interpolationHueDelay")).toBe(
-      "125ms",
+  });
+  it("interpolates through a concrete gray endpoint over both halves", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", "natural");
+
+    computedValues = {
+      "--sample-natural-theme": "0px",
+      "--sample-grays-theme": "100px",
+      "--sample-cooler-theme": "200px",
+    };
+
+    mockStyleSheets([
+      {
+        cssRules: [propertyRule("--sample", "<length>")],
+      },
+    ]);
+
+    root.style.setProperty(
+      "--interpolationDurationMidpoint",
+      "350ms",
+      "important",
     );
-    expect(root.style.getPropertyValue("--interpolationSaturationDelay")).toBe(
-      "75ms",
+    const cycler = cycleThemes();
+
+    // 25% through the transition: halfway from natural to grays.
+    cycler.setPreviewTime(23 * 60 + 48);
+    expect(root.style.getPropertyValue("--sample")).toBe(
+      "calc(0px + (100px - 0px) * 0.5)",
     );
+
+    // 50% through: exactly the gray endpoint.
+    cycler.setPreviewTime(0);
+    expect(root.style.getPropertyValue("--sample")).toBe(
+      "calc(100px + (200px - 100px) * 0)",
+    );
+
+    // 75% through: halfway from grays to cooler.
+    cycler.setPreviewTime(12);
+    expect(root.style.getPropertyValue("--sample")).toBe(
+      "calc(100px + (200px - 100px) * 0.5)",
+    );
+
+    cycler.stop();
+
+    expect(root.style.getPropertyValue("--interpolationDurationMidpoint")).toBe(
+      "350ms",
+    );
+    expect(
+      root.style.getPropertyPriority("--interpolationDurationMidpoint"),
+    ).toBe("important");
+  });
+
+  it("holds the earlier value until the midpoint, then switches to the later value", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", "natural");
+
+    computedValues = {
+      "--sample-natural-theme": "1px",
+      "--sample-grays-theme": "midpoint",
+      "--sample-cooler-theme": "9px",
+    };
+
+    mockStyleSheets([
+      {
+        cssRules: [propertyRule("--sample", "<length>")],
+      },
+    ]);
+
+    const cycler = cycleThemes();
+
+    cycler.setPreviewTime(23 * 60 + 48);
+    expect(root.style.getPropertyValue("--sample")).toBe("1px");
+
+    cycler.setPreviewTime(0);
+    expect(root.style.getPropertyValue("--sample")).toBe("9px");
+
+    cycler.setPreviewTime(12);
+    expect(root.style.getPropertyValue("--sample")).toBe("9px");
+
+    cycler.stop();
+  });
+
+  it("treats an empty gray endpoint as a midpoint switch", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", "natural");
+
+    computedValues = {
+      "--sample-natural-theme": "1px",
+      "--sample-grays-theme": "",
+      "--sample-cooler-theme": "9px",
+    };
+
+    mockStyleSheets([
+      {
+        cssRules: [propertyRule("--sample", "<length>")],
+      },
+    ]);
+
+    const cycler = cycleThemes();
+
+    cycler.setPreviewTime(23 * 60 + 48);
+    expect(root.style.getPropertyValue("--sample")).toBe("1px");
+
+    cycler.setPreviewTime(0);
+    expect(root.style.getPropertyValue("--sample")).toBe("9px");
+
+    cycler.stop();
+  });
+
+  it("interpolates directly when no gray endpoint is declared", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", "natural");
+
+    computedValues = {
+      "--sample-natural-theme": "0px",
+      "--sample-cooler-theme": "200px",
+    };
+
+    mockStyleSheets([
+      {
+        cssRules: [propertyRule("--sample", "<length>")],
+      },
+    ]);
+
+    const cycler = cycleThemes();
+
+    cycler.setPreviewTime(23 * 60 + 48);
+    expect(root.style.getPropertyValue("--sample")).toBe(
+      "calc(0px + (200px - 0px) * 0.25)",
+    );
+
+    cycler.setPreviewTime(0);
+    expect(root.style.getPropertyValue("--sample")).toBe(
+      "calc(0px + (200px - 0px) * 0.5)",
+    );
+
+    cycler.setPreviewTime(12);
+    expect(root.style.getPropertyValue("--sample")).toBe(
+      "calc(0px + (200px - 0px) * 0.75)",
+    );
+
+    cycler.stop();
+  });
+
+  it("switches midpoint angles instantly while retaining normal hue duration otherwise", () => {
+    const root = document.documentElement;
+
+    vi.setSystemTime(new Date(2026, 0, 1, 23, 59, 30));
+
+    computedValues = {
+      "--hue-natural-theme": "0deg",
+      "--hue-grays-theme": "midpoint",
+      "--hue-cooler-theme": "120deg",
+      "--ordinary-natural-theme": "0deg",
+      "--ordinary-cooler-theme": "120deg",
+    };
+
+    mockStyleSheets([
+      {
+        cssRules: [
+          propertyRule("--hue", "<angle>"),
+          propertyRule("--ordinary", "<angle>"),
+        ],
+      },
+    ]);
+
+    const clock = captureClockCallbacks();
+    const cycler = cycleThemes();
+
+    const setProperty = vi.spyOn(root.style, "setProperty");
+
+    // Cross the midnight midpoint on the next automatic update.
+    vi.setSystemTime(new Date(2026, 0, 2, 0, 0, 0));
+    clock.runTimeout();
+
+    const hueDurationWrites = (
+      setProperty.mock.calls as Array<[string, string, string?]>
+    )
+      .filter(([property]) => property === "--interpolationDurationMidpoint")
+      .map(([, value]) => value);
+
+    expect(hueDurationWrites).toContain("0ms");
+    expect(hueDurationWrites[hueDurationWrites.length - 1]).toBe("60000ms");
+
+    // The ordinary duration remains unaffected by the instantaneous switch.
+    expect(root.style.getPropertyValue("--interpolationDuration")).toBe(
+      "60000ms",
+    );
+
+    cycler.stop();
   });
 });
