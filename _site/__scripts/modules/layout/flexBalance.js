@@ -5,24 +5,47 @@
  * @returns {void}
  */
 const balanceFlexRows = (container) => {
-    const items = Array.from(container.children);
+    const items = Array.from(container.children).filter((el) => el instanceof HTMLElement);
     if (items.length < 2)
         return;
-    // Clear existing min-widths
-    items.forEach((item) => {
-        item.style.minWidth = "auto";
-    });
-    const containerWidth = container.clientWidth;
-    const avgItemWidth = items.reduce((sum, item) => sum + item.offsetWidth, 0) / items.length;
-    const rowCount = Math.max(1, Math.round((avgItemWidth * items.length) / containerWidth));
-    if (rowCount <= 1)
+    for (const item of items) {
+        item.style.transitionDuration = "0s";
+        item.style.opacity = "0";
+        item.style.removeProperty("min-width");
+        item.style.flexGrow = "0";
+        item.style.flexBasis = "max-content";
+    }
+    const style = getComputedStyle(container);
+    const paddingX = (parseFloat(style.paddingLeft) || 0) +
+        (parseFloat(style.paddingRight) || 0);
+    const innerWidth = container.clientWidth - paddingX;
+    const gap = parseFloat(style.columnGap) || 0;
+    const widths = items.map((item) => Math.min(innerWidth, item.getBoundingClientRect().width));
+    for (const item of items) {
+        item.style.removeProperty("flex-grow");
+        item.style.removeProperty("flex-basis");
+    }
+    if (innerWidth <= 0)
         return;
-    // Calculate balanced distribution
-    const colCount = Math.ceil(items.length / rowCount) + 0.5; // +0.5 to account for gaps
-    // console.log(`Balancing ${items.length} items into ${rowCount} rows of up to ${colCount - 1} items each.`);
-    // Set min-width to enforce distribution
-    items.forEach((item) => {
-        item.style.minWidth = `${100 / colCount}%`;
+    const totalWidth = widths.reduce((sum, w) => sum + w, 0);
+    const maxItemWidth = Math.max(...widths);
+    // Max columns that can fit the widest item without shrinking it
+    const maxColsByLargest = Math.max(1, Math.floor((innerWidth + gap) / (maxItemWidth + gap)));
+    // Min rows needed to fit the combined width of all items and gaps
+    const minRowsByTotal = Math.max(1, Math.ceil((totalWidth + gap * items.length) / (innerWidth + gap)));
+    const rowCount = Math.max(minRowsByTotal, Math.ceil(items.length / maxColsByLargest));
+    if (rowCount > 1) {
+        const colCount = Math.ceil(items.length / rowCount);
+        const gapShare = (gap * (colCount - 1)) / colCount;
+        for (const item of items) {
+            item.style.minWidth = `calc(100% / ${colCount} - ${gapShare}px)`;
+        }
+    }
+    requestAnimationFrame(() => {
+        for (const item of items) {
+            item.style.removeProperty("opacity");
+            item.style.removeProperty("transition-duration");
+        }
     });
 };
 /**
