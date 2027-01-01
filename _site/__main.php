@@ -70,7 +70,7 @@
 		<div class="item">
 			<p class="title">Photography</p>
 			<picture>
-				<img src="/photos/2026/2026/12/18/IMG_6645-thumb.jpeg" alt="" />
+				<img src="/photos/2026/12/18/IMG_6645-thumb.jpeg" alt="" />
 			</picture>
 			<p class="description">Examples of my photography, mostly of nature subjects.</p>
 			<a class="cover" href="photos">View photography portfolio</a>
