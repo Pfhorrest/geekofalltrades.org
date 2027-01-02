@@ -66,8 +66,8 @@ final class RenderGalleryTest extends TestCaseWithTmpRoot
     {
         $html = render_gallery($this->images);
 
-        $this->assertStringContainsString('id="item0"', $html);
-        $this->assertStringContainsString('id="item1"', $html);
+        $this->assertStringContainsString('id="item-0"', $html);
+        $this->assertStringContainsString('id="item-1"', $html);
     }
 
     public function test_renders_title_and_description(): void
