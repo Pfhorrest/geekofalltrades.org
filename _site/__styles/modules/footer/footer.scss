@@ -217,6 +217,13 @@
         }
       }
     }
+    &::after {
+      content: "test";
+      position: absolute;
+      inset: 0;
+      transform: translateY(100%);
+      background: var(--white);
+    }
   }
 
   /* Color scheme switcher */
