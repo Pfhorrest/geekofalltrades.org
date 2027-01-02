@@ -29,7 +29,13 @@ html {
   scroll-padding-top: 6rem;
   scroll-behavior: smooth;
   container-type: inline-size;
-  overflow: visible;
+  &::after {
+    content: "test";
+    position: absolute;
+    inset: 0;
+    transform: translateY(100%);
+    background: var(--white);
+  }
 }
 
 body {
