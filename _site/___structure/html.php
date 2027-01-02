@@ -96,7 +96,7 @@
 		<meta name="description" content="<?php
 			echo htmlspecialchars($head['description'] ?? '', ENT_QUOTES);
 		?>" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<?php
 			/* Set favicons of different sizes programmatically */
