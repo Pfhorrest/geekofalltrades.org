@@ -1,16 +1,17 @@
 import { setPreference } from "../preferences/setPreference";
 const MINUTES_PER_DAY = 24 * 60;
-const TRANSITION_HALF_WINDOW = 24;
-const TRANSITION_LENGTH = TRANSITION_HALF_WINDOW * 2;
+const TRANSITION_QUARTER_WINDOW = 12 * 2;
+const TRANSITION_HALF_WINDOW = 2 * TRANSITION_QUARTER_WINDOW;
+const TRANSITION_LENGTH = 2 * TRANSITION_HALF_WINDOW;
 const MAX_AUTOMATIC_UPDATE_GAP = TRANSITION_HALF_WINDOW;
 // The midpoint and direction of each existing gray transition window.
 const TRANSITIONS = [
     { at: 0, from: "natural", to: "cooler" },
-    { at: 3 * 60 + 12, from: "cooler", to: "alien" },
-    { at: 9 * 60 - 12, from: "alien", to: "cooler" },
+    { at: 3 * 60 + TRANSITION_QUARTER_WINDOW, from: "cooler", to: "alien" },
+    { at: 9 * 60 - TRANSITION_QUARTER_WINDOW, from: "alien", to: "cooler" },
     { at: 12 * 60, from: "cooler", to: "natural" },
-    { at: 15 * 60 + 12, from: "natural", to: "warmer" },
-    { at: 21 * 60 - 12, from: "warmer", to: "natural" },
+    { at: 15 * 60 + TRANSITION_QUARTER_WINDOW, from: "natural", to: "warmer" },
+    { at: 21 * 60 - TRANSITION_QUARTER_WINDOW, from: "warmer", to: "natural" },
 ];
 const THEMES = ["grays", "cooler", "natural", "warmer", "alien"];
 const modulo = (value, divisor) => ((value % divisor) + divisor) % divisor;
