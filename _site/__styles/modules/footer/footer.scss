@@ -151,12 +151,13 @@
 
     /* Stick footer anchor */
     /* (Sticks to bottom of viewport and scrolls to footer when clicked) */
-    position: sticky;
+    // position: sticky;
     --footerHeight: 0;
     --footerAnchorHeight: 0;
     bottom: calc(
       -1 * var(--footerHeight) + var(--footerAnchorHeight) + var(--spacing)
     );
+    position: relative;
 
     #footerAnchor,
     #footerReturn {
