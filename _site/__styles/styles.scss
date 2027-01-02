@@ -29,6 +29,7 @@ html {
   scroll-padding-top: 6rem;
   scroll-behavior: smooth;
   container-type: inline-size;
+  overflow: visible;
   &::after {
     content: "test";
     position: absolute;
