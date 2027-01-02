@@ -18,7 +18,7 @@
 }
 
 html {
-  height: 100%;
+  min-height: 100%;
   background: black;
   color: var(--ct);
   font: {
@@ -29,13 +29,6 @@ html {
   scroll-padding-top: 6rem;
   scroll-behavior: smooth;
   container-type: inline-size;
-  &::after {
-    content: "test";
-    position: absolute;
-    inset: 0;
-    transform: translateY(100%);
-    background: var(--white);
-  }
 }
 
 body {
