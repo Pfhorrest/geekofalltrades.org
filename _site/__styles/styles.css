@@ -536,6 +536,16 @@ html {
   scroll-behavior: smooth;
   container-type: inline-size;
 }
+html::after {
+  content: "test";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 100vh;
+  transform: translateY(100%);
+  background: var(--white);
+}
 
 body {
   display: flex;
