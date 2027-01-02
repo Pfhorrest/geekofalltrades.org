@@ -155,8 +155,7 @@
     --footerHeight: 0;
     --footerAnchorHeight: 0;
     bottom: calc(
-      -1 * var(--footerHeight) + var(--footerAnchorHeight) + var(--spacing) +
-        env(safe-area-inset-bottom)
+      -1 * var(--footerHeight) + var(--footerAnchorHeight) + var(--spacing)
     );
 
     #footerAnchor,
